@@ -173,7 +173,7 @@ in
         };
         paperless-gotenberg = mkContainer {
           containerConfig = {
-            image = "docker.io/gotenberg/gotenberg:9.9.1@sha256:0fc05327fcc4af8ba84bb99b3da35fe728840d98cef9d3bf0d701bd077834eb5";
+            image = "docker.io/gotenberg/gotenberg:9.10.2@sha256:daede2c52129da3b9eef655fdad5de0c0a978f1119bb1c459ee88388982b1b70";
             autoUpdate = "registry";
             networks = [ config.virtualisation.quadlet.networks.paperless-net.ref ];
             # flags recommended by the paperless-ngx docs
