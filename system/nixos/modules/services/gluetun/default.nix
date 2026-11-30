@@ -564,7 +564,7 @@ in
             mkContainer {
               autoStart = false;
               containerConfig = {
-                image = "docker.io/linuxserver/qbittorrent:5.3.0@sha256:3d4c4545d51a690a0df15a2ff99038823a88a9822df8e794526447b9afbd7384";
+                image = "docker.io/linuxserver/qbittorrent:5.3.0@sha256:a8083a3337a175e84374e3c8cf34ab76566c54502a2e8580e53b6deaa5b2f619";
                 networks = [ "container:gluetun" ]; # joins gluetun's netns — no ports of its own
                 environments = {
                   PUID = toString config.users.users.${username}.uid;
