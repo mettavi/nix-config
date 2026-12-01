@@ -3,7 +3,6 @@
   hostname,
   inputs,
   self,
-  system,
   ...
 }:
 {
@@ -53,7 +52,6 @@
     config.permittedInsecurePackages = [
       "firefox-esr-140-bin-unwrapped-140.17.0esr"
     ];
-    hostPlatform = "${system}";
   };
 
   # The Git revision of the top-level flake from which this configuration was built
@@ -74,7 +72,6 @@
         hostname
         inputs
         self
-        system
         ;
       inherit (self) nix_repo secrets_path;
     };

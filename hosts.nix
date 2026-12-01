@@ -118,6 +118,9 @@ in
           specialArgs = sharedArgs hostAttrs.system hostname;
           modules = [
             ./hosts/${hostname}/configuration.nix
+            {
+              nixpkgs.hostPlatform = hostAttrs.system;
+            }
           ]
           # If the host is physical, it gets the hardware scan
           ++ (lib.optional (hostAttrs.profile == "physical") ./hosts/${hostname}/hardware-configuration.nix)
