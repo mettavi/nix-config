@@ -6,6 +6,7 @@
 
     ######### NIXOS #########
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nixpkgs-26_11.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-26_05.url = "github:NixOS/nixpkgs/nixos-26.05";
     nixpkgs-25_11.url = "github:NixOS/nixpkgs/nixos-25.11";
     # Do not override cachyos-kernel nixpkgs input, otherwise there can
@@ -22,6 +23,10 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    home-manager-26_11 = {
+      url = "github:nix-community/home-manager/release-26.11";
+      inputs.nixpkgs.follows = "nixpkgs-26_11";
+    };
     home-manager-26_05 = {
       url = "github:nix-community/home-manager/release-26.05";
       inputs.nixpkgs.follows = "nixpkgs-26_05";
@@ -35,9 +40,9 @@
       inputs.nixpkgs.follows = "nixpkgs-darwin";
     };
 
-######## NIX-ON-DROID ########
+    ######## NIX-ON-DROID ########
 
-nix-on-droid = {
+    nix-on-droid = {
       url = "github:nix-community/nix-on-droid";
       inputs.nixpkgs.follows = "nixpkgs-25_11";
       inputs.home-manager.follows = "home-manager-25_11";
