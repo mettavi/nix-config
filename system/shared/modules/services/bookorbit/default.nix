@@ -95,11 +95,6 @@ let
       '';
 in
 {
-  # Import the bookorbit NixOS module directly from the unstable input
-  imports = [
-    "${unstableSrc}/nixos/modules/services/web-apps/bookorbit.nix"
-  ];
-
   options.mettavi.system.services.bookOrbit = {
     enable = mkEnableOption "Install and set up the BookOrbit self-hosted library platform";
     appUrl = mkOption {
@@ -119,8 +114,6 @@ in
 
     services.bookorbit = mkIf cfg.enable {
       enable = true;
-      # Use the unstable package so it matches the unstable module
-      package = unstablePkgs.bookorbit;
       # POSTGRES_USER and POSTGRES_DB default to "bookorbit"
       createDatabaseLocally = true;
       # Environment variables to pass to the BookOrbit service.
