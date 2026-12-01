@@ -236,11 +236,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795827905,
-        "narHash": "sha256-Udjs2j0EkvK+qGXKHRIQwXWRgzNBIl4oXSUktuOzbmQ=",
+        "lastModified": 1796055465,
+        "narHash": "sha256-GI11hZfC2tqRsdtsTTijkW73suZprTVVbq5owrdPT6M=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "5f5abf5eb8de62d954232f3797b5bf4505656b91",
+        "rev": "f1f37b7f4a9bee1a6e88081f7485b9527bed9188",
         "type": "github"
       },
       "original": {
@@ -287,6 +287,27 @@
       "original": {
         "owner": "nix-community",
         "ref": "release-26.05",
+        "repo": "home-manager",
+        "type": "github"
+      }
+    },
+    "home-manager-26_11": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs-26_11"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796067365,
+        "narHash": "sha256-GMsuhRbsixRg99kZt8tELXirgzTHQw5YYjYPiJDjjvE=",
+        "owner": "nix-community",
+        "repo": "home-manager",
+        "rev": "475da2fb56cd614867ca5609822d0423463df245",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "ref": "release-26.11",
         "repo": "home-manager",
         "type": "github"
       }
@@ -573,6 +594,22 @@
       "original": {
         "owner": "NixOS",
         "ref": "nixos-26.05",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs-26_11": {
+      "locked": {
+        "lastModified": 1796009367,
+        "narHash": "sha256-gxzydX7Fzv05DYABur5VB/qZtNrj6lEris2qdD2IuaE=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "8ffbc60b79e394393670d18a3c9a6b3d72aac6eb",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-26.11",
         "repo": "nixpkgs",
         "type": "github"
       }
@@ -923,6 +960,7 @@
         "home-manager": "home-manager",
         "home-manager-25_11": "home-manager-25_11",
         "home-manager-26_05": "home-manager-26_05",
+        "home-manager-26_11": "home-manager-26_11",
         "home-manager-darwin": "home-manager-darwin",
         "homebrew-cask": "homebrew-cask",
         "homebrew-core": "homebrew-core",
@@ -937,6 +975,7 @@
         "nixpkgs": "nixpkgs_4",
         "nixpkgs-25_11": "nixpkgs-25_11",
         "nixpkgs-26_05": "nixpkgs-26_05",
+        "nixpkgs-26_11": "nixpkgs-26_11",
         "nixpkgs-darwin": "nixpkgs-darwin",
         "nur": "nur",
         "obsidian-extensions": "obsidian-extensions",
