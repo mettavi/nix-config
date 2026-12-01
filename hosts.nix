@@ -242,7 +242,6 @@ in
       hostname: hostAttrs:
       let
         hostNixpkgs = inputs."${hostAttrs.channel}";
-        pkgs2605 = inputs.nixpkgs-26_05.legacyPackages.${hostAttrs.system};
       in
       inputs.nix-on-droid.lib.nixOnDroidConfiguration {
         pkgs = import hostNixpkgs {
