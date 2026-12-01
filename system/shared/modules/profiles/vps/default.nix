@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  pkgs,
   username,
   ...
 }:
@@ -98,6 +99,11 @@ in
       # systemd-boot does not support BIOS
       systemd-boot.enable = false;
     };
+
+    environment.systemPackages = with pkgs; [
+      # this is required for generating faster diffs on remote rebuilds using the 'nh' tool
+      dix # Blazingly fast tool to diff Nix related things
+    ];
 
     # Set your routing (FIND THESE IN THE VPS)
     networking.defaultGateway = "${cfg.ip4.gateway}";
