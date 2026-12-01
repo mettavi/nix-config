@@ -202,7 +202,7 @@ in
             // lib.optionalAttrs crowdsec.enable {
               bouncer = {
                 moduleName = "github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin";
-              version = "v1.8.2";
+                version = "v1.8.2";
               };
             };
           };
