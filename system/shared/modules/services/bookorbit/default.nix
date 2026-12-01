@@ -117,7 +117,6 @@ in
   config = mkIf cfg.enable {
     environment.systemPackages = [ updateOpfScript ];
 
-    # NB:use 'optionalAttrs'; 'mkIf' doesn’t stop “option does not exist” errors
     services.bookorbit = mkIf cfg.enable {
       enable = true;
       # Use the unstable package so it matches the unstable module

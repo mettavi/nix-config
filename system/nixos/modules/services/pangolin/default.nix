@@ -198,6 +198,7 @@ in
                 version = "v1.8.0";
               };
             }
+            # NB:use 'optionalAttrs'; 'mkIf' doesn’t stop “option does not exist” errors
             // lib.optionalAttrs crowdsec.enable {
               bouncer = {
                 moduleName = "github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin";
