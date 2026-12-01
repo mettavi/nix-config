@@ -16,7 +16,7 @@ let
       osConfig.system.nixos.release
     else
       lib.trivial.release;
-      currentVersion = builtins.fromJSON releaseStr;
+  currentVersion = builtins.fromJSON releaseStr;
   inherit (lib) optionals;
   useNewSsh = options.programs.ssh ? settings;
   # Shared SSH host blocks
@@ -50,16 +50,22 @@ let
       # Allow up to 4 missed pings (1 minute total) before giving up on a dead socket
       serverAliveCountMax = 4;
       userKnownHostsFile = "~/.ssh/known_hosts";
-    } // (
-       # Let the OS track TCP connections alongside OpenSSH protocols
-      if useNewSsh then
-        { tcpKeepAlive = true; }
-      else
-        { extraOptions.TCPKeepAlive = "yes"; }
+    }
+    // (
+      # Let the OS track TCP connections alongside OpenSSH protocols
+      if useNewSsh then { tcpKeepAlive = true; } else { extraOptions.TCPKeepAlive = "yes"; }
     );
   };
 in
 {
+  # soothing pastel themes
+  catppuccin = {
+    # see color demos at https://github.com/catppuccin/catppuccin
+    enable = true;
+    # don't autoenable all the module's ports
+    autoEnable = false;
+  };
+
   home.packages = with pkgs; [
     # create a wrapper to load the cachix_auth_token from sops-nix
     # See ../../docs/cachix.md for details of 'cachix push` commands

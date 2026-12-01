@@ -106,14 +106,6 @@ in
   };
 
   home-manager.users.${username} = {
-    # soothing pastel themes
-    catppuccin = {
-      # see color demos at https://github.com/catppuccin/catppuccin
-      enable = true;
-      # don't autoenable all the module's ports
-      autoEnable = false;
-    };
-
     home = {
       # NB: this option adds paths to the system closure without installing them,
       # so they're GC-rooted for as long as that generation exists
