@@ -5,6 +5,7 @@
   ...
 }:
 let
+  inherit (lib) optionals;
   cfg = config.mettavi.shell.nh;
 in
 {
@@ -13,6 +14,12 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    environment.systemPackages =
+      with pkgs;
+      (optionals config.mettavi.system.profiles.vps) [
+        # this is required for generating faster diffs on remote rebuilds using the 'nh' tool
+        dix # Blazingly fast tool to diff Nix related things
+      ];
     programs.nh = {
       enable = true;
     };
