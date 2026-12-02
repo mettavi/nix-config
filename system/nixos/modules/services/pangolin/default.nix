@@ -319,6 +319,22 @@ in
                   ];
                 };
               };
+              pocket-id-router = {
+                entryPoints = [ "websecure" ];
+                middlewares =
+                  if crowdsec.enable then
+                    [
+                      "badger"
+                      "crowdsec"
+                    ]
+                  else
+                    [ "badger" ];
+                rule = "Host(`id.${cfg.baseDomain}`)";
+                service = "pocket-id-service";
+                tls = {
+                  certResolver = "letsencrypt";
+                };
+              };
               ws-router = {
                 entryPoints = [ "websecure" ];
                 middlewares =
@@ -359,6 +375,14 @@ in
                 loadBalancer = {
                   servers = [
                     { url = "http://localhost:3002"; }
+                  ];
+                };
+              };
+              pocket-id-service = {
+                loadBalancer = {
+                  servers = [
+                    # Matches how your crowdsec bouncer reaches the NixOS host
+                    { url = "http://host.containers.internal:1411"; }
                   ];
                 };
               };
