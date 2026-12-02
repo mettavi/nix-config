@@ -1,4 +1,5 @@
 {
+  inputs,
   modulesPath,
   username,
   ...
@@ -80,6 +81,10 @@
         crowdsec.enable = true;
         geoipupdate.enable = true;
         pangolin.enable = true;
+        pocketId = {
+          enable = true;
+          appUrl = "https://id.${inputs.secrets.domain.primary}";
+        };
       };
       # enable system users
       userConfig = {
