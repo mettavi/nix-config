@@ -39,13 +39,13 @@ let
     # 🌟 Fully-Equipped VM (Inherits common.nix, home-manager, users, etc.)
     nix-guest-full = {
       system = "x86_64-linux";
-      channel = "nixpkgs-26_05";
+      channel = "nixpkgs-26_11";
       profile = "equipped-vm";
     };
     # 🌟 Barebones Experimental VMs (Completely clean, no global overrides)
     nix-guest = {
       system = "x86_64-linux";
-      channel = "nixpkgs-26_05";
+      channel = "nixpkgs-26_11";
       profile = "barebones-vm";
     };
     # test-vm2   = { system = "x86_64-linux"; channel = "nixpkgs"; profile = "barebones-vm"; }; # Easy to add more!
