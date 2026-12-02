@@ -81,12 +81,11 @@ let
   # -------------------------------------------------------------
   # 2. SHARED INJECTORS: Reusable variables block
   # -------------------------------------------------------------
-  sharedArgs = system: hostname: {
+  sharedArgs = hostname: {
     inherit
       hostname
       inputs
       self
-      system
       ;
     inherit (self) nix_repo secrets_path;
   };
@@ -115,7 +114,7 @@ in
         in
         hostNixpkgs.lib.nixosSystem {
           inherit (hostAttrs) system;
-          specialArgs = sharedArgs hostAttrs.system hostname;
+          specialArgs = sharedArgs hostname;
           modules = [
             ./hosts/${hostname}/configuration.nix
             {
@@ -145,7 +144,7 @@ in
           specialArgs = {
             hostname = initAttrs.targetHost;
             inherit inputs self;
-            inherit (initAttrs) username system;
+            inherit (initAttrs) username;
           };
           modules = [
             inputs.disko.nixosModules.disko
@@ -197,7 +196,7 @@ in
       hostname: hostAttrs:
       inputs.nix-darwin.lib.darwinSystem {
         inherit (hostAttrs) system;
-        specialArgs = sharedArgs hostAttrs.system hostname;
+        specialArgs = sharedArgs hostname;
         modules = [
           ./hosts/${hostname}/configuration.nix
           {
@@ -254,7 +253,7 @@ in
             inputs.nix-on-droid.overlays.default
           ];
         };
-        extraSpecialArgs = sharedArgs hostAttrs.system hostname;
+        extraSpecialArgs = sharedArgs hostname;
         modules = [
           ./hosts/${hostname}/configuration.nix
           {
