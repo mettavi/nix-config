@@ -87,7 +87,7 @@ in
     ######################################################################
 
     environment.systemPackages = with pkgs; [
-      nvtopPackages.nvidia # htop-like task monitor for nvidia GPUs
+      nvtop # htop-like task monitor for nvidia GPUs
     ];
 
     # Enable dynamic container device interface (CDI) configuration for Nvidia devices
