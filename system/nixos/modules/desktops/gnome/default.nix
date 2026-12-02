@@ -163,6 +163,8 @@ in
             # auto-enable installed extensions (run `gnome-extensions list` for a list)
             enabled-extensions = [
               "appindicatorsupport@rgcjonas.gmail.com"
+              # libgda is unmaintained, so enable the json backend (via GUI) instead
+              # see https://github.com/NixOS/nixpkgs/pull/545762
               "copyous@boerdereinar.dev"
             ];
           };
