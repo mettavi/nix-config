@@ -106,6 +106,8 @@ in
 
     # --- Standard NixOS Configs ---
     # Build nixos flake using: sudo nixos-rebuild switch --flake .#hostname
+    # NB: do not pass the deprecated 'system' alias to 'lib.nixosSystem',
+    # set 'nixpkgs.hostPlatform.system' here and use it or 'stdenv.hostPlatform.system' in nix code instead
     flake.nixosConfigurations =
       (builtins.mapAttrs (
         hostname: hostAttrs:
