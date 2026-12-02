@@ -59,8 +59,8 @@ stdenv.mkDerivation {
   };
 
   nativeBuildInputs = [
-    pkgsCross.mingw32.buildPackages.gcc
-    pkgsCross.mingwW64.buildPackages.gcc
+    pkgsCross.mingw-msvcrt-i686.buildPackages.gcc
+    pkgsCross.mingw-msvcrt-x86_64.buildPackages.gcc
     zip
   ];
   buildInputs = [ openssl ];
