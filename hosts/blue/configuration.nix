@@ -1,6 +1,5 @@
 {
   config,
-  hostname,
   inputs,
   lib,
   modulesPath,
@@ -82,7 +81,7 @@
       services = {
         bookOrbit = {
           enable = true;
-          appUrl = "https://books.mettavi.cloud";
+          appUrl = "https://books.${inputs.secrets.domain.primary}";
         };
         newt.enable = true;
         syncthing.enable = true;
