@@ -1,7 +1,6 @@
 {
   config,
   hostname,
-  inputs,
   lib,
   pkgs,
   secrets_path,
@@ -11,11 +10,6 @@
 
 let
   cfg = config.mettavi.system.services.bookOrbit;
-  unstableSrc = inputs.nixpkgs;
-  unstablePkgs = import unstableSrc {
-    inherit (pkgs.stdenv.hostPlatform) system;
-    config.allowUnfree = true;
-  };
   inherit (lib)
     mkEnableOption
     mkForce
