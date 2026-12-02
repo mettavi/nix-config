@@ -10,15 +10,14 @@ let
   inherit (lib)
     mkOption
     mkIf
-    str
-    types
     ;
+  inherit (lib.types) bool str;
   cfg = config.mettavi.system.services.pocketId;
 in
 {
   options.mettavi.system.services.pocketId = {
     enable = mkOption {
-      type = types.bool;
+      type = bool;
       default = false;
       description = "Install and set up Pocket ID, an Open ID Connector based on passkeys ";
     };
