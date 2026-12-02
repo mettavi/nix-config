@@ -106,7 +106,7 @@ in
   config = mkIf cfg.enable {
     environment.systemPackages = [ updateOpfScript ];
 
-    services.bookorbit = mkIf cfg.enable {
+    services.bookorbit = {
       enable = true;
       # POSTGRES_USER and POSTGRES_DB default to "bookorbit"
       createDatabaseLocally = true;
