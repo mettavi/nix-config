@@ -1,4 +1,4 @@
-{ callPackage, lib, ... }:
+{ callPackage, ... }:
 callPackage ../generic.nix { } {
   pname = "favourites_menu";
   version = "1.3.2";
