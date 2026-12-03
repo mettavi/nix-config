@@ -99,6 +99,7 @@ in
         acsm # Calibre plugin for ACSM->EPUB and ACSM->PDF conversion
         annotations
         extract-isbn
+        goodreads
       ];
       description = "A list of calibre plugins to install";
     };
