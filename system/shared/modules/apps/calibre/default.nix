@@ -103,6 +103,7 @@ in
         favourites-menu
         goodreads
         quality-check
+        reading-list
       ];
       description = "A list of calibre plugins to install";
     };

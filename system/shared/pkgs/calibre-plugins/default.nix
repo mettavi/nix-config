@@ -11,4 +11,5 @@
   favourites-menu = (pkgs.callPackage ./kiwidude/favourites_menu { });
   goodreads = (pkgs.callPackage ./kiwidude/goodreads { });
   quality-check = (pkgs.callPackage ./kiwidude/quality_check { });
+  reading-list = (pkgs.callPackage ./kiwidude/reading_list { });
 }
