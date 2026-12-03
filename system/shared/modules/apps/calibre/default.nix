@@ -98,6 +98,7 @@ in
       default = with pkgs.xpkgs.calibrePlugins; [
         acsm # Calibre plugin for ACSM->EPUB and ACSM->PDF conversion
         annotations
+        count-pages
         extract-isbn
         favourites-menu
         goodreads

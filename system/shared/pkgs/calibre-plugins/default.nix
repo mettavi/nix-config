@@ -7,6 +7,7 @@
   acsm = (pkgs.callPackage ./acsm { });
   annotations = (pkgs.callPackage ./annotations { });
   extract-isbn = (pkgs.callPackage ./kiwidude/extract_isbn { });
+  count-pages = (pkgs.callPackage ./kiwidude/count_pages { });
   favourites-menu = (pkgs.callPackage ./kiwidude/favourites_menu { });
   goodreads = (pkgs.callPackage ./kiwidude/goodreads { });
 }

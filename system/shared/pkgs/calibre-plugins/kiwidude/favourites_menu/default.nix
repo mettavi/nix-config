@@ -1,12 +1,12 @@
 { callPackage, lib, ... }:
 callPackage ../generic.nix { } {
-  pname = "count_pages";
-  version = "1.15.3";
-  hash = lib.fakeHash;
+  pname = "favourites_menu";
+  version = "1.3.2";
+  hash = "sha256-aPoUuP684FMIGiM6C0QkfM6J6RJ/2IBatAMWWsZhedo=";
   file = ./default.nix;
-  zipName = "Count Pages.zip";
+  zipName = "Favourites Menu.zip";
   meta = {
-    description = "This plugin will determine a number of pages and/or words in a book and store the result in custom column(s).";
-    homepage = "https://github.com/kiwidude68/calibre_plugins/tree/main/count_pages";
+    description = "This plugin allows you to build a customizable toolbar menu containing shortcuts to your other plugins or calibre features.";
+    homepage = "https://github.com/kiwidude68/calibre_plugins/tree/main/favourites_menu";
   };
 }
