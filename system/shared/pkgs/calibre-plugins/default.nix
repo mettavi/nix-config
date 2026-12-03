@@ -12,4 +12,5 @@
   goodreads = (pkgs.callPackage ./kiwidude/goodreads { });
   quality-check = (pkgs.callPackage ./kiwidude/quality_check { });
   reading-list = (pkgs.callPackage ./kiwidude/reading_list { });
+  view-manager = (pkgs.callPackage ./kiwidude/view_manager { });
 }

@@ -104,6 +104,7 @@ in
         goodreads
         quality-check
         reading-list
+        view-manager
       ];
       description = "A list of calibre plugins to install";
     };
