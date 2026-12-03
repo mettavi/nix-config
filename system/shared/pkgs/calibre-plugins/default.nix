@@ -10,4 +10,5 @@
   count-pages = (pkgs.callPackage ./kiwidude/count_pages { });
   favourites-menu = (pkgs.callPackage ./kiwidude/favourites_menu { });
   goodreads = (pkgs.callPackage ./kiwidude/goodreads { });
+  quality-check = (pkgs.callPackage ./kiwidude/quality_check { });
 }

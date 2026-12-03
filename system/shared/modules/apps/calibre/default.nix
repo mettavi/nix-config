@@ -102,6 +102,7 @@ in
         extract-isbn
         favourites-menu
         goodreads
+        quality-check
       ];
       description = "A list of calibre plugins to install";
     };
