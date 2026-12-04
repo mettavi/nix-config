@@ -120,6 +120,8 @@ in
         # Behind a reverse proxy with a domain: https://books.example.com
         # Must match the public domain configured in your Pangolin dashboard
         APP_URL = cfg.appUrl;
+        # Removes the user/pw login form from the homepage
+        DISABLE_LOCAL_AUTH = "true";
         LOG_LEVEL = "info";
         # TCP port for the BookOrbit server.
         PORT = 3000;
