@@ -1,4 +1,10 @@
-{ config, lib, pkgs, inputs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  inputs,
+  ...
+}:
 let
   runtimeDir = "${config.home.homeDirectory}/.local/state/run";
 in
@@ -6,12 +12,11 @@ in
   _module.args.sops_username = "timotheos";
   imports = [
     # Add your shared Neovim/shell/git Home Manager modules here, e.g.:
-        ../../home/shared/dots.nix
-        ../../home/shared/programs.nix
-        ../../home/shared/sops-home.nix
-       # ../../home/shared/modules
-        ../../home/shared/modules/shell/git
-        ../../home/shared/modules/shell/nvim-wrap
+    ../../home/shared/dots.nix
+    ../../home/shared/sops-home.nix
+    ../../home/shared/modules/shell/git
+    ../../home/shared/modules/shell/nvim-wrap
+    ../../home/shared/modules/shell/ssh
   ];
 
   # Ensure XDG_RUNTIME_DIR is exported in interactive shells on Nix-on-Droid
@@ -43,19 +48,12 @@ in
     stateVersion = "24.05";
   };
 
-  # Quick test if you don't import a shared Neovim module yet:
-#  programs.neovim = {
-#    enable = true;
-#    defaultEditor = true;
-#    viAlias = true;
-#    vimAlias = true;
-#  };
-
   home.packages = with pkgs; [
+    gitleaks
     rclone
     ripgrep
     fd
   ];
 
- mettavi.shell.nvim-wrap.enable = true;
+  mettavi.shell.nvim-wrap.enable = true;
 }
