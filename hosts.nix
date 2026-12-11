@@ -115,7 +115,6 @@ in
           hostNixpkgs = inputs."${hostAttrs.channel}";
         in
         hostNixpkgs.lib.nixosSystem {
-          inherit (hostAttrs) system;
           specialArgs = sharedArgs hostname;
           modules = [
             ./hosts/${hostname}/configuration.nix
@@ -142,7 +141,6 @@ in
       // (builtins.mapAttrs (
         initName: initAttrs:
         inputs."${initAttrs.channel}".lib.nixosSystem {
-          inherit (initAttrs) system;
           specialArgs = {
             hostname = initAttrs.targetHost;
             inherit inputs self;
@@ -197,7 +195,6 @@ in
     flake.darwinConfigurations = builtins.mapAttrs (
       hostname: hostAttrs:
       inputs.nix-darwin.lib.darwinSystem {
-        inherit (hostAttrs) system;
         specialArgs = sharedArgs hostname;
         modules = [
           ./hosts/${hostname}/configuration.nix
@@ -232,7 +229,7 @@ in
               useUserPackages = true;
               backupFileExtension = "nix-backup";
               overwriteBackup = true;
-              extraSpecialArgs = sharedArgs hostAttrs.system hostname;
+              extraSpecialArgs = sharedArgs hostname;
               sharedModules = [ inputs.sops-nix-darwin.homeManagerModules.sops ];
             };
           }
@@ -249,8 +246,9 @@ in
       in
       inputs.nix-on-droid.lib.nixOnDroidConfiguration {
         pkgs = import hostNixpkgs {
-          inherit (hostAttrs) system;
+          # inherit (hostAttrs) system;
           config.allowUnfree = true;
+          nixpkgs.hostPlatform = hostAttrs.system;
           overlays = [
             inputs.nix-on-droid.overlays.default
           ];
@@ -267,7 +265,7 @@ in
               useGlobalPkgs = true;
               useUserPackages = true;
               backupFileExtension = "nix-backup";
-              extraSpecialArgs = sharedArgs hostAttrs.system hostname;
+              extraSpecialArgs = sharedArgs hostname;
               sharedModules = [ inputs.sops-nixos.homeManagerModules.sops ];
 
               # Equivalent to home-manager.users.<user> on NixOS/Darwin:
