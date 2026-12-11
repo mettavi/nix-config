@@ -4,6 +4,7 @@
   inputs,
   lib,
   options,
+  username,
   ...
 }:
 with lib;
@@ -13,7 +14,7 @@ let
   # Shared SSH host blocks
   sshBlocks = {
     "github.com" = {
-      identityFile = "${config.home.homeDirectory}/.ssh/${config.home.username}-${hostname}_ed25519";
+      identityFile = "${config.home.homeDirectory}/.ssh/${username}-${hostname}_ed25519";
       # Completely decouple GitHub from multiplexing rules
       controlMaster = "no";
     };

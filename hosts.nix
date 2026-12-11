@@ -61,6 +61,7 @@ let
     coco = {
       system = "aarch64-linux";
       channel = "nixpkgs-25_11";
+      username = "timotheos";
     };
   };
 
@@ -246,9 +247,9 @@ in
       in
       inputs.nix-on-droid.lib.nixOnDroidConfiguration {
         pkgs = import hostNixpkgs {
-          # inherit (hostAttrs) system;
+          inherit (hostAttrs) system;
           config.allowUnfree = true;
-          nixpkgs.hostPlatform = hostAttrs.system;
+          # nixpkgs.hostPlatform = hostAttrs.system;
           overlays = [
             inputs.nix-on-droid.overlays.default
           ];
@@ -265,7 +266,9 @@ in
               useGlobalPkgs = true;
               useUserPackages = true;
               backupFileExtension = "nix-backup";
-              extraSpecialArgs = sharedArgs hostname;
+              extraSpecialArgs = sharedArgs hostname // {
+                inherit (hostAttrs) username;
+              };
               sharedModules = [ inputs.sops-nixos.homeManagerModules.sops ];
 
               # Equivalent to home-manager.users.<user> on NixOS/Darwin:
