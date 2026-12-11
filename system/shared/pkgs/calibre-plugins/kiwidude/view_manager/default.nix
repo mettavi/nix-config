@@ -1,8 +1,8 @@
 { callPackage, ... }:
 callPackage ../generic.nix { } {
   pname = "view_manager";
-  version = "1.10.5";
-  hash = "sha256-GDb7srYoICzDwQyCJNRYuqaI/Z3Kd6/vVcrc7B2+yZA=";
+  version = "1.11.3";
+  hash = "sha256-QufYQFAJ/cuQlTyPZ7bUphZGQjPYVFoAE4Q1H0i90FM=";
   file = ./default.nix;
   zipName = "View Manager.zip";
   meta = {

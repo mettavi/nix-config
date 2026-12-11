@@ -1,8 +1,8 @@
 { callPackage, ... }:
 callPackage ../generic.nix { } {
   pname = "favourites_menu";
-  version = "1.3.2";
-  hash = "sha256-aPoUuP684FMIGiM6C0QkfM6J6RJ/2IBatAMWWsZhedo=";
+  version = "1.4.2";
+  hash = "sha256-Y5dV8/VlAEpYvpcG2QlfGfxsvK5zBFIDMZn1bumYjY4=";
   file = ./default.nix;
   zipName = "Favourites Menu.zip";
   meta = {
