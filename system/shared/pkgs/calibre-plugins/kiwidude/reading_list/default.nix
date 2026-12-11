@@ -1,8 +1,8 @@
 { callPackage, ... }:
 callPackage ../generic.nix { } {
   pname = "reading_list";
-  version = "1.15.9";
-  hash = "sha256-TK75faiGjIdg/m0IQCTiUjgo7o/OwPIPaAw6bzwvDxU=";
+  version = "1.15.11";
+  hash = "sha256-LhjJ3rpwLgU0ucqg6i4g58L6qJPIGGPWM2k5VabHCuc=";
   file = ./default.nix;
   zipName = "Reading List.zip";
   meta = {
