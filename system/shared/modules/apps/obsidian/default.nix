@@ -222,7 +222,9 @@ in
       # use the prebuilt Electron so CI doesn't compile Chromium from source
       (final: prev: {
         obsidian = prev.obsidian.override {
-          electron = final.electron_43-bin;
+          # TODO: electron is currently pinned to v43
+          # See https://github.com/NixOS/nixpkgs/issues/594743
+          electron_43 = final.electron_43-bin;
         };
       })
     ];
