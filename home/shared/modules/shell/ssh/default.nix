@@ -4,13 +4,13 @@
   inputs,
   lib,
   options,
-  username,
   ...
 }:
 with lib;
 let
   cfg = config.mettavi.shell.ssh;
   useNewSsh = options.programs.ssh ? settings;
+  username = config._module.args.sops_username or config.home.username;
   # Shared SSH host blocks
   sshBlocks = {
     "github.com" = {
