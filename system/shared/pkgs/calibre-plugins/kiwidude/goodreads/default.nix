@@ -1,8 +1,8 @@
 { callPackage, ... }:
 callPackage ../generic.nix { } {
   pname = "goodreads";
-  version = "1.8.5";
-  hash = "sha256-slvZzF0YZG/U830tvZ7dAXiI/nIy8t1ucpU7cSMrnqo=";
+  version = "1.10.0";
+  hash = "sha256-MP/Arcc1WLO/bkO14QRlBd3TI9cqYtW1r9fxqdeofmA=";
   file = ./default.nix;
   zipName = "Goodreads.zip";
   meta = {

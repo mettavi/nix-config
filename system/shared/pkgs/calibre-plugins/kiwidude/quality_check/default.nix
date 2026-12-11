@@ -1,8 +1,8 @@
 { callPackage, ... }:
 callPackage ../generic.nix { } {
   pname = "quality_check";
-  version = "1.14.8";
-  hash = "sha256-OWd3gNmS+E6dnHJZPrXrG/reXl/30sEEcEWkjgXP08g=";
+  version = "1.15.1";
+  hash = "sha256-QRInCtjKMOAfddnVFfN9UsrfQtsncqeQ6qRirfv9SRo=";
   file = ./default.nix;
   zipName = "Quality Check.zip";
   meta = {
