@@ -3,36 +3,6 @@ return {
   lazy = false,
   auto_enable = true,
   after = function()
-    ---@param buf integer
-    ---@param language string
-
-    local languages = {
-      "json",
-      "json5",
-      "javascript",
-      "typescript",
-      "tsx",
-      "yaml",
-      "html",
-      "css",
-      "markdown",
-      "markdown_inline",
-      "bash",
-      "lua",
-      "vim",
-      "dockerfile",
-      "gitignore",
-      "query",
-      "vimdoc",
-      "c",
-      "toml",
-      "regex",
-      "nix",
-      "python",
-    }
-    -- replicate `ensure_installed`, runs asynchronously, skips existing languages
-    require("nvim-treesitter").install(languages)
-
     local function treesitter_try_attach(buf, language)
       -- check if parser exists and load it
       if not vim.treesitter.language.add(language) then
@@ -53,22 +23,12 @@ return {
       return true
     end
 
-    local installable_parsers = require("nvim-treesitter").get_available()
     vim.api.nvim_create_autocmd("FileType", {
       callback = function(args)
         local buf, filetype = args.buf, args.match
         local language = vim.treesitter.language.get_lang(filetype)
-        if not language then
-          return
-        end
-
-        if not treesitter_try_attach(buf, language) then
-          if vim.tbl_contains(installable_parsers, language) then
-            -- not already installed, so try to install them via nvim-treesitter if possible
-            require("nvim-treesitter").install(language):await(function()
-              treesitter_try_attach(buf, language)
-            end)
-          end
+        if language then
+          treesitter_try_attach(buf, language)
         end
       end,
     })

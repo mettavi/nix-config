@@ -13,6 +13,12 @@ let
   json5-wrapper = pkgs.writeShellScriptBin "json5" ''
     exec ${pkgs.nodejs}/bin/npx --yes json5 "$@"
   '';
+  # Grab the 26_05 vimPlugins set cleanly (falling back to pkgs.vimPlugins if already on 26.05+)
+  tsVimPlugins =
+    if pkgs.vimPlugins ? treesitter-modules-nvim then
+      pkgs.vimPlugins
+    else
+      inputs.nixpkgs-26_05.legacyPackages.${pkgs.stdenv.hostPlatform.system}.vimPlugins;
 
   # Your existing Neovim wrapper module definition extracted into a reusable function
   nvimWrapperModule =
@@ -75,7 +81,8 @@ let
           # treesitter + grammars
           # nvim-treesitter.withAllGrammars
           # This is for if you only want some of the grammars
-          (nvim-treesitter.withPlugins (
+          # Pull nvim-treesitter from the same package set as treesitter-modules-nvim
+          (tsVimPlugins.nvim-treesitter.withPlugins (
             plugins: with plugins; [
               json
               json5
@@ -101,10 +108,9 @@ let
               python
             ]
           ))
-          # treesitter-modules-nvim
-          (pkgs.vimPlugins.treesitter-modules-nvim
-            or inputs.nixpkgs-26_05.legacyPackages.${pkgs.stdenv.hostPlatform.system}.vimPlugins.treesitter-modules-nvim
-          )
+          tsVimPlugins.nvim-treesitter-textobjects # <-- Pull from tsVimPlugins instead of pkgs.vimPlugins!
+          # treesitter-modules-nvim is no longer needed
+          tsVimPlugins.treesitter-modules-nvim
           vim-tmux-navigator
         ];
         runtimePkgs = with pkgs; [
@@ -193,7 +199,6 @@ let
           nvim-lsp-file-operations
           nvim-notify
           nvim-surround
-          nvim-treesitter-textobjects
           nvim-ts-autotag
           nvim-ts-context-commentstring
           nvim-web-devicons
