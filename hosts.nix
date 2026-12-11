@@ -254,9 +254,7 @@ in
             inputs.nix-on-droid.overlays.default
           ];
         };
-        extraSpecialArgs = sharedArgs hostname // {
-          inherit (hostAttrs) username;
-        };
+        extraSpecialArgs = sharedArgs hostname;
         modules = [
           ./hosts/${hostname}/configuration.nix
           {
@@ -268,9 +266,7 @@ in
               useGlobalPkgs = true;
               useUserPackages = true;
               backupFileExtension = "nix-backup";
-              extraSpecialArgs = sharedArgs hostname // {
-                inherit (hostAttrs) username;
-              };
+              extraSpecialArgs = sharedArgs hostname;
               sharedModules = [ inputs.sops-nixos.homeManagerModules.sops ];
 
               # Equivalent to home-manager.users.<user> on NixOS/Darwin:
