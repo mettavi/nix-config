@@ -254,7 +254,9 @@ in
             inputs.nix-on-droid.overlays.default
           ];
         };
-        extraSpecialArgs = sharedArgs hostname;
+        extraSpecialArgs = sharedArgs hostname // {
+          inherit (hostAttrs) username;
+        };
         modules = [
           ./hosts/${hostname}/configuration.nix
           {
