@@ -106,8 +106,9 @@ jobs:
           set -e
           echo "::endgroup::"
           if [ "$rc" -ne 0 ]; then
-          echo "::error::dry-run failed or timed out (exit code $rc; 124 means timeout); see the log above"
-          exit 1
+            tail -n 60 plan.txt
+            echo "::error::dry-run failed or timed out (exit code $rc; 124 means timeout); see the log above"
+            exit 1
           fi         
           heavy=$(sed -n '/will be built/,/will be fetched/p' plan.txt \
             | grep -E '/nix/store/[a-z0-9]{32}-(electron-unwrapped|vtk|opencv|ollama|linux-cachyos-latest)-[0-9.]+\.drv$' || true)
