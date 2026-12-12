@@ -61,7 +61,6 @@ let
     coco = {
       system = "aarch64-linux";
       channel = "nixpkgs-25_11";
-      username = "timotheos";
     };
   };
 
@@ -249,7 +248,6 @@ in
         pkgs = import hostNixpkgs {
           inherit (hostAttrs) system;
           config.allowUnfree = true;
-          # nixpkgs.hostPlatform = hostAttrs.system;
           overlays = [
             inputs.nix-on-droid.overlays.default
           ];
