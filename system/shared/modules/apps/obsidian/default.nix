@@ -227,6 +227,8 @@ in
         # See https://github.com/NixOS/nixpkgs/issues/594743
         # and https://github.com/olafkfreund/nixos_config/pull/3302/changes
         let
+          # builtins.unsafeDiscardStringContext strips the store-path context
+          # from installPhase to allow builtins.match to parse it
           installPhaseStr = builtins.unsafeDiscardStringContext (prev.obsidian.installPhase or "");
           match = builtins.match ".*electron-([0-9]+)\\..*" installPhaseStr;
           electronMajor = if match != null then builtins.head match else null;
