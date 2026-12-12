@@ -220,23 +220,32 @@ in
       # enable pkgs.obsidianPlugins and pkgs.obsidianThemes from the obsidian-extensions flake
       inputs.obsidian-extensions.overlays.default
       # use the prebuilt Electron so CI doesn't compile Chromium from source
-      (final: prev: {
-        obsidian =
-          # TODO: electron is currently pinned to v43
-          # See https://github.com/NixOS/nixpkgs/issues/594743
-          # and https://github.com/olafkfreund/nixos_config/pull/3302/changes
-          if prev.obsidian.override.__functionArgs ? electron then
-            let
-              # Extract the major version from obsidian's default electron (e.g., "43.0.1" -> "43")
-              electronMajor = lib.versions.major prev.obsidian.electron.version;
-              electronBin = final."electron_${electronMajor}-bin" or prev.obsidian.electron;
-            in
-            prev.obsidian.override {
-              electron = electronBin;
-            }
-          else
-            prev.obsidian;
-      })
+      # swap source-built electron for the matching prebuilt electron_*-bin
+      (
+        final: prev:
+        # TODO: electron is currently pinned to v43
+        # See https://github.com/NixOS/nixpkgs/issues/594743
+        # and https://github.com/olafkfreund/nixos_config/pull/3302/changes
+        let
+          installPhaseStr = builtins.unsafeDiscardStringContext (prev.obsidian.installPhase or "");
+          match = builtins.match ".*electron-([0-9]+)\\..*" installPhaseStr;
+          electronMajor = if match != null then builtins.head match else null;
+          electronBin =
+            if electronMajor != null && final ? "electron_${electronMajor}-bin" then
+              final."electron_${electronMajor}-bin"
+            else
+              null;
+        in
+        {
+          obsidian =
+            if (prev.obsidian.override.__functionArgs ? electron) && (electronBin != null) then
+              prev.obsidian.override {
+                electron = electronBin;
+              }
+            else
+              prev.obsidian;
+        }
+      )
     ];
 
     # NB: any settings included here will be MERGED by an activation script along with any values set by the GUI
