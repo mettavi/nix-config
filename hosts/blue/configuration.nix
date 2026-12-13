@@ -86,6 +86,20 @@
         newt.enable = true;
         syncthing.enable = true;
         vaultwarden.enable = true;
+        webdav = {
+          enable = true;
+          users = {
+            # Automatically expects WEBDAV_FLOCCUS_USER / WEBDAV_FLOCCUS_PASS
+            # and isolates files to /var/lib/webdav/bookmarks
+            floccus = {
+              subDirectory = "bookmarks";
+            };
+            # Example for adding another app later:
+            # Automatically expects WEBDAV_JOPLIN_USER / WEBDAV_JOPLIN_PASS
+            # and isolates files to /var/lib/webdav/joplin
+            # joplin = { };
+          };
+        };
         # restic = {
         #   enable = false;
         #   jobs = {
@@ -155,21 +169,6 @@
       userConfig = {
         timotheos.enable = true;
       };
-    };
-  };
-
-  myServices.webdavBookmarks = {
-    enable = true;
-    users = {
-      # Automatically expects WEBDAV_FLOCCUS_USER / WEBDAV_FLOCCUS_PASS
-      # and isolates files to /var/lib/webdav/bookmarks
-      floccus = {
-        subDirectory = "bookmarks";
-      };
-      # Example for adding another app later:
-      # Automatically expects WEBDAV_JOPLIN_USER / WEBDAV_JOPLIN_PASS
-      # and isolates files to /var/lib/webdav/joplin
-      # joplin = { };
     };
   };
 

@@ -6,7 +6,7 @@
 }:
 
 let
-  cfg = config.myServices.webdav;
+  cfg = config.mettavi.services.webdav;
   # Submodule defining each isolated WebDAV app/user
   userSubmodule = lib.types.submodule (
     { name, ... }: {
@@ -39,7 +39,7 @@ let
   );
 in
 {
-  options.myServices.webdav = {
+  options.mettavi.services.webdav = {
     enable = lib.mkEnableOption "Multi-app WebDAV server";
 
     address = lib.mkOption {
