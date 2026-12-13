@@ -2,6 +2,7 @@
   config,
   hostname,
   lib,
+  secrets_path,
   ...
 }:
 
@@ -62,7 +63,7 @@ in
 
     environmentFile = lib.mkOption {
       type = lib.types.path;
-      default = config.sops.secrets."webdav-env".path;
+      default = config.sops.secrets."webdav-${hostname}.env".path;
       description = "Path to the sops-nix decrypted environment file containing WEBDAV_USER and WEBDAV_PASS.";
     };
 
@@ -160,6 +161,7 @@ in
       owner = "webdav";
       group = "webdav";
       mode = "0400";
+      sopsFile = "${secrets_path}/secrets/hosts/${hostname}.yaml";
     };
 
     # Automatically create the base directory and every user's isolated subdirectory
