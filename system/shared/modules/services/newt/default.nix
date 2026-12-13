@@ -14,6 +14,8 @@ let
   baseDomain = inputs.secrets.domain.primary;
   format = pkgs.formats.yaml { };
   blueprint-file = format.generate "blueprint.yml" config.services.newt.blueprint;
+  # configure a friendly name for the main site in pangolin
+  siteId = "services";
 in
 {
   options.mettavi.system.services.newt = {
@@ -67,7 +69,7 @@ in
             targets = [
               {
                 enabled = true;
-                site = "Services";
+                site = "${siteId}";
                 forward-identity-headers = true;
                 hostname = "127.0.0.1";
                 method = "http";
@@ -112,7 +114,7 @@ in
             destination-port = 8384;
             full-domain = "sync.${baseDomain}";
             scheme = "http";
-            sites = [ "Services" ];
+            sites = [ "${siteId}" ];
             ssl = true;
             # AUTHENTICATION
             # the admin role is not valid here
@@ -128,7 +130,7 @@ in
             alias = "data.syncthing.mettavi.cloud";
             destination = "127.0.0.1";
             disable-icmp = false;
-            sites = [ "Services" ];
+            sites = [ "${siteId}" ];
             tcp-ports = "22000";
             udp-ports = "22000";
             # AUTHENTICATION
@@ -145,7 +147,7 @@ in
             machines = [ "similar-ichthyophis-mindanaoensis" ];
             mode = "http";
             scheme = "http";
-            sites = [ "Services" ];
+            sites = [ "${siteId}" ];
             ssl = true;
             users = [ inputs.secrets.email.personal ];
           };
@@ -160,7 +162,7 @@ in
             mode = "http";
             # roles = [ "Member" ]; # Optional: use roles instead of or alongside users
             scheme = "http";
-            sites = [ "Services" ];
+            sites = [ "${siteId}" ];
             # Serves the private domain over TLS (requires a domain configured in Pangolin)
             ssl = true;
             # Grant access to your Pangolin user(s) or role(s)
@@ -168,7 +170,7 @@ in
           };
         };
         sites = {
-          "Services" = {
+          ${siteId} = {
             name = "Services";
             docker-socket-enabled = true;
           };
