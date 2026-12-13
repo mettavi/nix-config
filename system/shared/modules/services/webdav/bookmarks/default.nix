@@ -6,11 +6,41 @@
 }:
 
 let
-  cfg = config.myServices.webdavBookmarks;
+  cfg = config.myServices.webdav;
+  # Submodule defining each isolated WebDAV app/user
+  userSubmodule = lib.types.submodule (
+    { name, ... }: {
+      options = {
+        usernameEnvVar = lib.mkOption {
+          type = lib.types.str;
+          default = "WEBDAV_${lib.toUpper name}_USER";
+          description = "Environment variable name in environmentFile holding the username.";
+        };
+
+        passwordEnvVar = lib.mkOption {
+          type = lib.types.str;
+          default = "WEBDAV_${lib.toUpper name}_PASS";
+          description = "Environment variable name in environmentFile holding the password.";
+        };
+
+        subDirectory = lib.mkOption {
+          type = lib.types.str;
+          default = name;
+          description = "Subdirectory name under baseDirectory isolated to this user.";
+        };
+
+        permissions = lib.mkOption {
+          type = lib.types.str;
+          default = "CRUD";
+          description = "WebDAV permissions for this user (C=Create, R=Read, U=Update, D=Delete).";
+        };
+      };
+    }
+  );
 in
 {
-  options.myServices.webdavBookmarks = {
-    enable = lib.mkEnableOption "WebDAV server for syncing bookmarks with floccus";
+  options.myServices.webdav = {
+    enable = lib.mkEnableOption "Multi-app WebDAV server";
 
     address = lib.mkOption {
       type = lib.types.str;
@@ -24,16 +54,22 @@ in
       description = "TCP port for the WebDAV server.";
     };
 
-    directory = lib.mkOption {
+    baseDirectory = lib.mkOption {
       type = lib.types.path;
       default = "/var/lib/webdav";
-      description = "Root directory where bookmarks.xbel is stored.";
+      description = "Base storage directory containing isolated per-app subdirectories.";
     };
 
     environmentFile = lib.mkOption {
       type = lib.types.path;
       default = config.sops.secrets."webdav-env".path;
       description = "Path to the sops-nix decrypted environment file containing WEBDAV_USER and WEBDAV_PASS.";
+    };
+
+    users = lib.mkOption {
+      type = lib.types.attrsOf userSubmodule;
+      default = { };
+      description = "Isolated WebDAV users/apps, each scoped to its own subdirectory.";
     };
   };
 
@@ -47,13 +83,13 @@ in
         address = cfg.address; # Upstream default: "0.0.0.0"
         port = cfg.port; # Upstream default: 6065
         prefix = "/"; # Upstream default: "/" (URL base path)
-        directory = cfg.directory; # Upstream default: "."
+        directory = cfg.baseDirectory; # Fallback root if a user doesn't specify one
         behindProxy = true; # Upstream default: false (trusts X-Forwarded-* headers from Traefik)
 
         # --- Security & Authentication ---
         auth = true; # Upstream default: true
         noPassword = false; # Upstream default: false
-        permissions = "CRUD"; # Upstream default: "R" (Create, Read, Update, Delete needed by floccus)
+        permissions = "none"; # Deny root access by default; grant per-user below
         rulesBehavior = "overwrite"; # Upstream default: "overwrite"
         rules = [ ]; # Upstream default: []
 
@@ -110,14 +146,13 @@ in
           enabled = false; # Upstream default: false (disables HTML directory browsing in browsers)
         };
 
-        # --- Users ---
-        users = [
-          {
-            username = "{env}WEBDAV_USER";
-            password = "{env}WEBDAV_PASS";
-            permissions = "CRUD";
-          }
-        ];
+        # --- Dynamically Generated Users ---
+        users = lib.mapAttrsToList (_name: userCfg: {
+          username = "{env}${userCfg.usernameEnvVar}";
+          password = "{env}${userCfg.passwordEnvVar}";
+          directory = "${cfg.baseDirectory}/${userCfg.subDirectory}";
+          permissions = userCfg.permissions;
+        }) cfg.users;
       };
     };
 
@@ -127,9 +162,12 @@ in
       mode = "0400";
     };
 
-    # Ensure the storage directory exists and is owned by the webdav service user
+    # Automatically create the base directory and every user's isolated subdirectory
     systemd.tmpfiles.rules = [
-      "d ${cfg.directory} 0750 webdav webdav -"
-    ];
+      "d ${cfg.baseDirectory} 0750 webdav webdav -"
+    ]
+    ++ lib.mapAttrsToList (
+      _name: userCfg: "d ${cfg.baseDirectory}/${userCfg.subDirectory} 0750 webdav webdav -"
+    ) cfg.users;
   };
 }
