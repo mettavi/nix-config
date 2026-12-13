@@ -38,7 +38,6 @@ in
       # See https://docs.pangolin.net/manage/blueprints
       # NB: These do not require the integration API to be enabled
       blueprint = {
-        # proxy-resources = public-resources (alias)
         public-resources = {
           bookorbit = {
             name = "BookOrbit";
