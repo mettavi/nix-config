@@ -149,6 +149,23 @@ in
             ssl = true;
             users = [ inputs.secrets.email.personal ];
           };
+          webdav-bookmarks = {
+            enabled = true;
+            name = "Bookmarks WebDAV";
+            destination = "127.0.0.1";
+            destination-port = 6065;
+            full-domain = "bookmarks.${baseDomain}";
+            # Oona machine
+            machines = [ "similar-ichthyophis-mindanaoensis" ];
+            mode = "http";
+            # roles = [ "Member" ]; # Optional: use roles instead of or alongside users
+            scheme = "http";
+            sites = [ "Services" ];
+            # Serves the private domain over TLS (requires a domain configured in Pangolin)
+            ssl = true;
+            # Grant access to your Pangolin user(s) or role(s)
+            users = [ inputs.secrets.email.personal ];
+          };
         };
         sites = {
           "Services" = {
