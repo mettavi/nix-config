@@ -141,8 +141,6 @@ in
             destination = "127.0.0.1";
             destination-port = 8222;
             full-domain = "vault.${baseDomain}";
-            # the admin role is not valid here
-            roles = [ "Member" ];
             # Oona machine
             machines = [ "similar-ichthyophis-mindanaoensis" ];
             mode = "http";
