@@ -88,6 +88,7 @@ in
             # NB: the nur module is imported in nixos/common.nix, thus the input prefix is not required
             packages = with pkgs.nur.repos.rycee.firefox-addons; [
               darkreader
+              floccus # sync bookmarks across web browsers using cloud storage
               privacy-badger
               sponsorblock
               tablissng
