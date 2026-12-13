@@ -39,12 +39,12 @@ in
       # NB: These do not require the integration API to be enabled
       blueprint = {
         # proxy-resources = public-resources (alias)
-        proxy-resources = {
+        public-resources = {
           bookorbit = {
             name = "BookOrbit";
             enabled = true;
             full-domain = "books.${baseDomain}";
-            mode = "http";
+            protocol = "http";
             ssl = true;
             auth = {
               sso-enabled = true;
