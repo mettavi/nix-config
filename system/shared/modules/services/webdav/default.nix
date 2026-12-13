@@ -3,11 +3,12 @@
   hostname,
   lib,
   secrets_path,
+  username,
   ...
 }:
 
 let
-  cfg = config.mettavi.services.webdav;
+  cfg = config.mettavi.system.services.webdav;
   # Submodule defining each isolated WebDAV app/user
   userSubmodule = lib.types.submodule (
     { name, ... }: {
@@ -40,7 +41,7 @@ let
   );
 in
 {
-  options.mettavi.services.webdav = {
+  options.mettavi.system.services.webdav = {
     enable = lib.mkEnableOption "Multi-app WebDAV server";
 
     address = lib.mkOption {
@@ -63,7 +64,7 @@ in
 
     environmentFile = lib.mkOption {
       type = lib.types.path;
-      default = config.sops.secrets."webdav-${hostname}.env".path;
+      default = config.sops.secrets."users/${username}/webdav-${hostname}.env".path;
       description = "Path to the sops-nix decrypted environment file containing WEBDAV_USER and WEBDAV_PASS.";
     };
 
@@ -157,7 +158,7 @@ in
       };
     };
 
-    sops.secrets."webdav-${hostname}.env" = {
+    sops.secrets."users/${username}/webdav-${hostname}.env" = {
       owner = "webdav";
       group = "webdav";
       mode = "0400";
