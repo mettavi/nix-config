@@ -10,6 +10,14 @@
 with lib;
 let
   mkContainer = config.mettavi.system.services.podman.mkContainer;
+  mkImage = image: {
+    imageConfig = {
+      inherit image;
+      retry = 10; # default is 3
+      retryDelay = "30s"; # default is 1s
+    };
+    serviceConfig.TimeoutStartSec = "2h";
+  };
   cfg = config.mettavi.system.services.paperless-redux;
 
   # =========================================================================
@@ -155,25 +163,33 @@ in
       autoUpdate.enable = true;
       networks.paperless-net = { };
 
+      images = {
+        paperless-gpt = mkImage "ghcr.io/icereed/paperless-gpt:v0.31.0@sha256:d668941a829552cc0eddbc7c22506b3480dfbf61bd0d6eae881ad9fcfe2de70c";
+        paperless-ngx = mkImage "ghcr.io/paperless-ngx/paperless-ngx:3.6.0@sha256:1b19c2776eac9188d3ce2dde9795ef97260c190ba8ad5abf77a3f8a74e2125d0";
+        tika = mkImage "docker.io/apache/tika:4.3.0-1@sha256:12c38d08541b5cfc5b2da7c1da8f561444fefed96a34ced42d3241c98f073864";
+        gotenberg = mkImage "docker.io/gotenberg/gotenberg:9.13.0@sha256:5365650fad7b5e49bdff05b4a07486c64131c889008b0799a578c05132cded1f";
+        redis = mkImage "docker.io/library/redis:8.12.2@sha256:e490f9a6ba3361161b216cfd6f2fc4126c6e41d63b4c3611fb36dd3f14757030";
+      };
+
       containers = {
         # Shared Caching Engine
         paperless-redis = mkContainer {
           containerConfig = {
             # a Redis-compatible broker (a current release of Valkey or Redis)
-            image = "docker.io/library/redis:8.12.2@sha256:e490f9a6ba3361161b216cfd6f2fc4126c6e41d63b4c3611fb36dd3f14757030";
+            image = config.virtualisation.quadlet.images.redis.ref;
             networks = [ config.virtualisation.quadlet.networks.paperless-net.ref ];
           };
         };
         paperless-tika = mkContainer {
           containerConfig = {
-            image = "docker.io/apache/tika:4.3.0-1@sha256:12c38d08541b5cfc5b2da7c1da8f561444fefed96a34ced42d3241c98f073864";
+            image = config.virtualisation.quadlet.images.tika.ref;
             autoUpdate = "registry";
             networks = [ config.virtualisation.quadlet.networks.paperless-net.ref ];
           };
         };
         paperless-gotenberg = mkContainer {
           containerConfig = {
-            image = "docker.io/gotenberg/gotenberg:9.13.0@sha256:5365650fad7b5e49bdff05b4a07486c64131c889008b0799a578c05132cded1f";
+            image = config.virtualisation.quadlet.images.gotenberg.ref;
             autoUpdate = "registry";
             networks = [ config.virtualisation.quadlet.networks.paperless-net.ref ];
             # flags recommended by the paperless-ngx docs
@@ -186,7 +202,7 @@ in
         name: inst:
         nameValuePair "paperless-${name}" {
           containerConfig = {
-            image = "ghcr.io/paperless-ngx/paperless-ngx:3.6.0@sha256:1b19c2776eac9188d3ce2dde9795ef97260c190ba8ad5abf77a3f8a74e2125d0";
+            image = config.virtualisation.quadlet.images.paperless-ngx.ref;
             autoUpdate = "registry";
             notify = "healthy";
             healthCmd = "curl -fs -S --max-time 2 http://localhost:8000";
@@ -275,7 +291,7 @@ in
             nameValuePair "paperless-gpt-${name}" {
               containerConfig = {
                 # NB: you can browse ghcr images at https://github.com/icereed/paperless-gpt/pkgs/container/paperless-gpt/
-                image = "ghcr.io/icereed/paperless-gpt:v0.31.0@sha256:d668941a829552cc0eddbc7c22506b3480dfbf61bd0d6eae881ad9fcfe2de70c";
+                image = config.virtualisation.quadlet.images.paperless-gpt.ref;
                 autoUpdate = "registry";
                 noNewPrivileges = true;
                 networks = [ config.virtualisation.quadlet.networks.paperless-net.ref ];
