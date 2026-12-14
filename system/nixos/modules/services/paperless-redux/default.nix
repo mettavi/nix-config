@@ -160,7 +160,7 @@ in
         paperless-redis = mkContainer {
           containerConfig = {
             # a Redis-compatible broker (a current release of Valkey or Redis)
-            image = "docker.io/library/redis:8.12.0@sha256:56a1737794e36c3ebe8a4544a8ab421af3ab1a6488fb2238aec228c404933fed";
+            image = "docker.io/library/redis:8.12.2@sha256:e490f9a6ba3361161b216cfd6f2fc4126c6e41d63b4c3611fb36dd3f14757030";
             networks = [ config.virtualisation.quadlet.networks.paperless-net.ref ];
           };
         };
