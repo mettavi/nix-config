@@ -27,9 +27,12 @@ in
       description = "Helper function to inject shared timezone volumes into quadlets";
       default =
         containerConfig:
-        lib.recursiveUpdate containerConfig {
-          containerConfig.timezone = "local";
-        };
+        lib.recursiveUpdate { serviceConfig.TimeoutStartSec = "30min"; } # defaults: caller wins
+          (
+            lib.recursiveUpdate containerConfig {
+              containerConfig.timezone = "local"; # enforced: helper wins
+            }
+          );
     };
   };
 
