@@ -743,7 +743,7 @@ in
           description = "Sync backups to the cloud with rclone";
           serviceConfig = {
             # Only run if the repo config is actually reachable
-            ExecCondition = "${pkgs.coreutils}/bin/test -f ${job.repo}/${name}/config";
+            ExecCondition = "${pkgs.coreutils}/bin/test -f ${job.repo}/${name}/restic/config";
             ExecStopPost =
               pkgs.writeShellScript "notify-rclone-skipped" # bash
                 ''
@@ -777,7 +777,7 @@ in
                 --log-level INFO --log-file=$LOGFILE \
                 --b2-hard-delete --checkers 50 --transfers 50 \
                 --stats 2m --order-by size,mixed,75 --max-backlog 10000 --progress --retries 1 --fast-list \
-                sync "${job.repo}/${name}" b2:${hostname}-g14/restic/
+                sync "${job.repo}/${name}/restic" b2:${hostname}-g14/restic/
             '';
         }
       ) enabledJobs)
