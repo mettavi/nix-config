@@ -4,6 +4,7 @@
   extends: ["config:recommended"],
   timezone: "Asia/Colombo",
   schedule: ["on monday"],
+  rebaseWhen: "conflicted",
   packageRules: [
     {
       matchDatasources: ["docker"],

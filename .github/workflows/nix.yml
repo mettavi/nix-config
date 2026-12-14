@@ -6,6 +6,9 @@ on:
     branches: [main]
   push:
     branches: [main]
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   # 1. Gate job to check if this commit/content was already built
   pre_job:
