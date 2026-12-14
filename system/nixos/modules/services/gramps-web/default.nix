@@ -152,7 +152,10 @@ in
                   tag = "grampsweb:local";
                   # Add this to force Podman to look at the config directory instead of the Nix Store
                   # contextType = "configdir";
+                  retry = 10; # default is 3
+                  retryDelay = "30s"; # default is 1s
                 };
+                serviceConfig.TimeoutStartSec = "2h";
               };
             };
 
