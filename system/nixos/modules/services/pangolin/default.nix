@@ -442,7 +442,7 @@ in
               autoStart = "default.target";
               containerConfig = {
                 # "ee" is the enterprise edition (free for personal use)
-                image = "docker.io/fosrl/pangolin:ee-1.27.2@sha256:63229afbc12b6977082810d63d602fe524b908a24f80d54c3dfd98f7641d6778";
+                image = "docker.io/fosrl/pangolin:ee-1.28.3@sha256:be03171a2f79f0d925a389dd6169eb321fd99f3702d6b49c74f180253381ad82";
                 # use the renovate GitHub workflow to check for version updates
                 # autoUpdate = "registry";
                 environments = {
