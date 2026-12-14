@@ -200,7 +200,7 @@ in
       # Dynamically inject the generated app instances into the container list
       // (mapAttrs' (
         name: inst:
-        nameValuePair "paperless-${name}" {
+        nameValuePair "paperless-${name}" (mkContainer {
           containerConfig = {
             image = config.virtualisation.quadlet.images.paperless-ngx.ref;
             autoUpdate = "registry";
@@ -212,7 +212,6 @@ in
             healthStartPeriod = "60s";
             networks = [ config.virtualisation.quadlet.networks.paperless-net.ref ];
             publishPorts = [ "127.0.0.1:${toString inst.appPort}:8000" ];
-            timezone = "local";
             environmentFiles = [
               config.sops.secrets."users/${username}/paperless/ppless-${name}-${hostname}.env".path
             ];
@@ -267,9 +266,6 @@ in
               "/var/lib/paperless/Trash:/usr/src/paperless/Trash"
             ];
           };
-          serviceConfig = {
-            TimeoutStartSec = "300";
-          };
           unitConfig = {
             After = [
               "paperless-tika.service"
@@ -280,7 +276,7 @@ in
               "paperless-gotenberg.service"
             ];
           };
-        }
+        })
       ) instances)
 
       # Dynamically inject the generated GPT instances into the container list (if enabled)
@@ -288,7 +284,7 @@ in
         if cfg.ppgpt.enable then
           (mapAttrs' (
             name: inst:
-            nameValuePair "paperless-gpt-${name}" {
+            nameValuePair "paperless-gpt-${name}" (mkContainer {
               containerConfig = {
                 # NB: you can browse ghcr images at https://github.com/icereed/paperless-gpt/pkgs/container/paperless-gpt/
                 image = config.virtualisation.quadlet.images.paperless-gpt.ref;
@@ -296,7 +292,6 @@ in
                 noNewPrivileges = true;
                 networks = [ config.virtualisation.quadlet.networks.paperless-net.ref ];
                 publishPorts = [ "127.0.0.1:${toString inst.gptPort}:8080" ];
-                timezone = "local";
                 environmentFiles = [
                   config.sops.secrets."users/${username}/paperless/ppless-gpt-${name}-${hostname}.env".path
                 ];
@@ -347,7 +342,7 @@ in
                 After = [ "paperless-${name}.service" ];
                 Wants = [ "paperless-${name}.service" ];
               };
-            }
+            })
           ) instances)
         else
           { }
