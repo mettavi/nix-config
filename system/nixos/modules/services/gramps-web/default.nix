@@ -236,7 +236,7 @@ in
 
               grampsweb_redis = mkContainer {
                 containerConfig = {
-                  image = "docker.io/valkey/valkey:9.2.1-alpine@sha256:89a978dab433c98ba6dfcd06cb94a8adb57ccc465306d35e4e03bd3ce5083b66";
+                  image = "docker.io/valkey/valkey:9.2.2-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a";
 
                   # COMPLETELY REMOVE the networks key
                   # Use ONLY podmanArgs to pass the explicit rootless string flag
