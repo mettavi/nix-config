@@ -19,19 +19,23 @@ xkb_symbols "pps" {
     key <RALT> { [ Alt_R, Meta_R ] };
     modifier_map Mod1 { Alt_L, Alt_R };
 
-    // 4. Pali Character Definitions
+    // 4. Romanised Pali, Prakrit, Sanskrit & Sinhala Character Definitions
+    key <AD01> { [ q, Q, U00E6, U00C6 ] }; // æ Æ (short ඇ)
+    key <AD02> { [ w, W, U01E3, U01E2 ] }; // ǣ Ǣ (long ඈ)
     key <AD03> { [ e, E, U0113, U0112 ] }; // ē Ē
     key <AD05> { [ t, T, U1E6D, U1E6C ] }; // ṭ Ṭ
     key <AD07> { [ u, U, U016B, U016A ] }; // ū Ū
     key <AD08> { [ i, I, U012B, U012A ] }; // ī Ī
+    key <AD09> { [ o, O, U014D, U014C ] }; // ō Ō (long ඕ)
     key <AC01> { [ a, A, U0101, U0100 ] }; // ā Ā
     key <AC02> { [ s, S, U1E63, U1E62 ] }; // ṣ Ṣ
     key <AC03> { [ d, D, U1E0D, U1E0C ] }; // ḍ Ḍ
     key <AC05> { [ g, G, U1E45, U1E44 ] }; // ṅ Ṅ
-    key <AC06> { [ h, H, U1E45, U1E44 ] }; // ṅ Ṅ
+    key <AC06> { [ h, H, U1E25, U1E24 ] }; // ḥ Ḥ
     key <AC09> { [ l, L, U1E37, U1E36 ] }; // ḷ Ḷ
     key <AB01> { [ z, Z, U015B, U015A ] }; // ś Ś
     key <AB04> { [ v, V, U00F1, U00D1 ] }; // ñ Ñ
+    key <AB05> { [ b, B, U0306, U0306 ] }; // combining breve (n̆g, n̆d, m̆b)
     key <AB06> { [ n, N, U1E47, U1E46 ] }; // ṇ Ṇ
     key <AB07> { [ m, M, U1E43, U1E42 ] }; // ṃ Ṃ
     key <AB08> { [ comma, less, U1E41, U1E40 ] }; // ṁ Ṁ
