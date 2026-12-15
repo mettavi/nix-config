@@ -24,6 +24,12 @@ stdenvNoCC.mkDerivation {
     zip
   ];
 
+  buildPhase = ''
+    runHook preBuild
+    bash ./bundle_calibre_plugin.sh
+    runHook postBuild
+  '';
+
   installPhase = ''
     runHook preInstall
     install -D --mode=0644 --target-directory=$out calibre-plugin.zip
