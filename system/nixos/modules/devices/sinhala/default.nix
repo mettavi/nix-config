@@ -24,7 +24,6 @@ in
     home-manager.users.${username} = mkIf config.mettavi.system.desktops.gnome.enable {
       dconf.settings = {
         "org/gnome/desktop/input-sources" = {
-          # enable the custom pps keyboard layout above as an input source in gnome
           sources = [
             (mkTuple [
               "ibus"
