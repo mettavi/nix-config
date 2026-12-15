@@ -230,6 +230,7 @@ with lib;
       logitech.enable = true;
       nvidia.enable = true;
       pali.enable = true;
+      sinhala.enable = true;
       t7ssd.enable = true;
       # wdssd.enable = true;
     };
