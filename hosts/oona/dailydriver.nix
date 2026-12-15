@@ -34,6 +34,18 @@ in
         # npmGlobals.regex-adventure
         # npmGlobals.zeal-user-contrib
       ];
+
+  i18n.inputMethod = {
+    enable = true;
+    type = "ibus";
+    # an input method (IM) framework for multilingual input
+    ibus.engines = with pkgs.ibus-engines; [
+      # Multilingualisation (or "m17n", where "17" stands for 17 omitted letters between m and n)
+      # Allows typing in many languages and scripts
+      m17n
+    ];
+  };
+
   mettavi.system = {
     services = {
       gluetun.enable = true;
@@ -217,5 +229,4 @@ in
         };
       };
   };
-  # };
 }
