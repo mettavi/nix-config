@@ -158,14 +158,6 @@ in
           copy-calibre-plugins =
             lib.hm.dag.entryAfter [ "writeBoundary" ] # bash
               ''
-                # calibre-customize initializes every installed plugin before it processes
-                # --add-plugin. If the old ACSM Input zip is still installed, its
-                # oscrypto.use_openssl() call records the old openssl paths, and the new
-                # copy's call (new paths) then fails with "Another part of oscrypto has
-                # already been imported". Removing only the zip avoids that. add_plugin
-                # deletes and re-copies it anyway, so this costs nothing. Leave ACSMInput/
-                # alone, because it holds account/ (your Adobe authorization).
-                rm -f ${lib.escapeShellArg "${config.xdg.configHome}/calibre/plugins/ACSM Input.zip"}
                 ${lib.concatMapStringsSep "\n" (plugin: ''
                   ${pkgs.calibre}/bin/calibre-customize --add-plugin=${lib.escapeShellArg (pluginZip plugin)}
                 '') cfg.plugins}
