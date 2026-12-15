@@ -81,6 +81,19 @@
     },
     {
       customType: "regex",
+      description: "Update images passed to mkImage in quadlet-nix definitions",
+      managerFilePatterns: [
+        "/^(system|home)/(nixos|shared)/modules/.*\\.nix$/",
+      ],
+      matchStrings: [
+        'mkImage\\s+"(?<depName>[a-zA-Z0-9./_:-]+):(?<currentValue>[a-zA-Z0-9._-]+)(@(?<currentDigest>sha256:[a-f0-9]+))?"',
+      ],
+      autoReplaceStringTemplate: 'mkImage "{{{depName}}}:{{{newValue}}}{{#if newDigest}}@{{{newDigest}}}{{/if}}"',
+      datasourceTemplate: "docker",
+      versioningTemplate: "docker",
+    },
+    {
+      customType: "regex",
       description: "Update FROM lines in Containerfiles embedded in Nix strings",
       managerFilePatterns: [
         "/^(system|home)/(nixos|shared)/modules/.*\\.nix$/",
