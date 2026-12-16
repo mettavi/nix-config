@@ -57,6 +57,7 @@ in
         extensions = [
           { id = "nngceckbapebfimnlniiiahkandclblb"; } # bitwarden
           { id = "eimadpbcbfnmbkopoojfekhnkhdbieeh"; } # dark reader
+          { id = "fnaicdffflnofjppbagibeoednhnbjhg"; } # floccus bookmarks sync
           { id = "hipekcciheckooncpjeljhnekcoolahp"; } # tabliss
           { id = "iaiomicjabeggjcfkbimgmglanimpnae"; } # tab session messenger
           { id = "cjpalhdlnbpafiamejdnhcphjbkeiagm"; } # ublock origin
