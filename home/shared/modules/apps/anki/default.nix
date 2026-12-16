@@ -11,6 +11,12 @@ with lib;
 let
   cfg = config.mettavi.apps.anki;
   username = config.home.username;
+  bundledThemes = "${pkgs.ankiAddons.recolor}/share/anki/addons/recolor/themes";
+  recolorThemes = {
+    tokyo-night = ./tokyo-night.json;
+    catppuccin-mocha = "${bundledThemes}/(dark) Catppuccin Mocha.json";
+    nord = "${bundledThemes}/Nord.json";
+  };
 in
 {
   options.mettavi.apps.anki = {
@@ -18,6 +24,11 @@ in
       type = types.bool;
       default = false;
       description = "Install and configure anki";
+    };
+    theme = mkOption {
+      type = types.nullOr (types.enum (attrNames recolorThemes));
+      default = null;
+      description = "AnkiRecolor theme preset to apply, or null to use Anki's built-in theme";
     };
   };
 
@@ -30,9 +41,21 @@ in
 
     programs.anki = {
       enable = true;
-      addons = with pkgs.ankiAddons; [
-        advanced-browser # Adds more sorting options to the browser
-      ];
+      addons = [
+        # Adds more sorting options to the browser
+        (pkgs.ankiAddons.advanced-browser.withConfig {
+          config = {
+            "Table content" = "Selectable";
+          };
+        })
+      ]
+      ++
+        optional (cfg.theme != null)
+          (
+            pkgs.ankiAddons.recolor.withConfig {
+              config = builtins.fromJSON (builtins.readFile recolorThemes.${cfg.theme});
+            }
+          );
       answerKeys = [
         {
           ease = 1; # By default, 1 = Again, 2 = Hard, 3 = Good, and 4 = Easy

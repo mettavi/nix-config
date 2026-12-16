@@ -145,7 +145,10 @@ in
     };
     mettavi = {
       apps = {
-        anki.enable = true;
+        anki = {
+          enable = true;
+          theme = "tokyo-night";
+        };
         firefox.enable = true;
         ghostty.enable = true;
         latex.enable = true;
