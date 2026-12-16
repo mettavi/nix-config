@@ -71,17 +71,8 @@ in
         "mettavi" = {
           id = 0;
           isDefault = true;
-          bookmarks = {
-            force = true;
-            settings = [
-              {
-                name = "wikipedia";
-                tags = [ "wiki" ];
-                keyword = "wiki";
-                url = "https://en.wikipedia.org/wiki/Special:Search?search=%s&go=Go";
-              }
-            ];
-          };
+          # syncing bookmarks through WebDAV and floccus doesn't support the FF builtin "Bookmarks Menu"
+          bookmarks = { };
           # search available addons at https://nur.nix-community.org/repos/rycee/
           extensions = {
             force = true;
