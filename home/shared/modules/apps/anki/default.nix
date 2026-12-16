@@ -3,6 +3,7 @@
   hostname,
   inputs,
   lib,
+  pkgs,
   secrets_path,
   ...
 }:
@@ -29,7 +30,9 @@ in
 
     programs.anki = {
       enable = true;
-      addons = [ ];
+      addons = with pkgs.ankiAddons; [
+        advanced-browser # Adds more sorting options to the browser
+      ];
       answerKeys = [
         {
           ease = 1; # By default, 1 = Again, 2 = Hard, 3 = Good, and 4 = Easy
