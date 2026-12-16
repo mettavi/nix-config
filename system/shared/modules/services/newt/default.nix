@@ -150,12 +150,12 @@ in
             ssl = true;
             users = [ inputs.secrets.email.personal ];
           };
-          webdav-bookmarks = {
+          webdav = {
             enabled = true;
-            name = "Bookmarks WebDAV";
+            name = "WebDAV Server";
             destination = "127.0.0.1";
             destination-port = 6065;
-            full-domain = "bookmarks.${baseDomain}";
+            full-domain = "webdav.${baseDomain}";
             # Oona machine
             machines = [ "similar-ichthyophis-mindanaoensis" ];
             mode = "http";
