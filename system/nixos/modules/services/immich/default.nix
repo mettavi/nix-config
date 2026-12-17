@@ -12,6 +12,11 @@ in
 {
   options.mettavi.system.services.immich = {
     enable = mkEnableOption "Install and configure immich for photos";
+    openFwPort = mkOption {
+      type = bool;
+      default = false;
+      description = "Whether to open the port in the firewall";
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -51,7 +56,7 @@ in
       };
       # sets IMMICH_MEDIA_LOCATION variable
       mediaLocation = "/var/lib/immich";
-      openFirewall = true;
+      openFirewall = cfg.openFwPort;
       port = 2283;
       redis.enable = true;
       # eg. file containing DB_PASSWORD=<pass>, IMMICH_API_KEY=<key>
