@@ -148,9 +148,15 @@ in
 
     services.openssh = {
       settings = {
-        # options to harden openssh, especially for servers
-        # forbid the use of ssh password authentication
-        PasswordAuthentication = false;
+        # Extra hardening for public-facing VPS hosts
+        AllowAgentForwarding = false;
+        # restrict logins to non-root admin user
+        AllowUsers = [ "${username}" ];
+        KbdInteractiveAuthentication = false;
+        # cuts down brute-force attempts per connection on public IPs
+        MaxAuthTries = 3;
+        # headless servers don't run GUI apps
+        X11Forwarding = false;
       };
     };
 
