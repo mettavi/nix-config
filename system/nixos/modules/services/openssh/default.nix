@@ -15,6 +15,11 @@ in
       default = true;
       description = "Enable the ssh server on the system";
     };
+    allowRootLogin = mkOption {
+      type = types.bool;
+      default = false;
+      description = "Temporarily allow key-based root login during initial bootstrap";
+    };
   };
 
   config = mkIf cfg.enable {
@@ -31,8 +36,10 @@ in
       ];
       openFirewall = true; # default = true
       settings = {
-        # forbid root login through SSH (may wish to override this for initial system setup)
-        PermitRootLogin = "prohibit-password";
+        KbdInteractiveAuthentication = false;
+        # forbid the use of ssh password authentication
+        PasswordAuthentication = false;
+        PermitRootLogin = mkDefault (if cfg.allowRootLogin then "prohibit-password" else "no");
       };
     };
   };
