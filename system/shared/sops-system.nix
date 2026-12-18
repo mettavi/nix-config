@@ -13,15 +13,10 @@
     # If you use something different from YAML, you can also specify it here:
     #sops.defaultSopsFormat = "yaml";
     age = {
-      # automatically import host SSH keys as age keys
-      # NB: On darwin, ssh host keys need to be manually generated with the "ssh-keygen -A" command
-      # and then the ed25519 keys renamed to the filename format below
-      # On nixos, they can be automatically generated with the services.openssh.hostKeys option
-      sshKeyPaths = [ "/etc/ssh/ssh_${hostname}_ed25519_key" ];
-      # This will generate an age format private key from the host private ssh key if one does not exist
-      # WARNING: Let this create the key automatically from the host private key; do not replace with the PUBLIC key
-      generateKey = true;
       keyFile = "/var/lib/sops-nix/key.txt";
+      # do not generate the age key from an SSH key
+      sshKeyPaths = [ ];
+      generateKey = false;
     };
     gnupg.sshKeyPaths = [ ];
     # secrets will be output to /run/secrets
