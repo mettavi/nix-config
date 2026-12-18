@@ -71,6 +71,8 @@ in
       extraFlags = [
         # suppress the confirmation message on shell launch
         "--quiet"
+        "--timeout"
+        "480" # optional: auto-lock after 480 minutes (8 hours)
       ]
       ++ optionals (currentVersion > 26.05) [
         # begin coordinated SSH key activation without waiting for Enter
