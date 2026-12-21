@@ -16,7 +16,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
-          ssh-key: ${{ secrets.PAT:TOKEN }}
+          ssh-key: ${{ secrets.PAT_TOKEN }}
           ssh-known-hosts: github.com
           ssh-strict: true
       - name: Set up SSH agent
