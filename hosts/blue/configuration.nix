@@ -83,7 +83,11 @@
           enable = true;
           appUrl = "https://books.${inputs.secrets.domain.primary}";
         };
+        immich = {
+          enable = true;
+        };
         newt.enable = true;
+        postgresql.enable = true;
         syncthing.enable = true;
         vaultwarden.enable = true;
         webdav = {
