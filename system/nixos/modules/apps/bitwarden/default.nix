@@ -62,6 +62,9 @@ in
     # the backup option relies on an email module to enable email notification of failed backups
     mettavi.system.services.postfix.enable = mkIf cfg.backup true;
 
+    # Prevent GNOME's GCR SSH agent from competing with Bitwarden Desktop's SSH agent
+    services.gnome.gcr-ssh-agent.enable = false;
+
     systemd.user = mkIf cfg.backup {
       services = {
         # make an encrypted backup weekly
@@ -313,10 +316,22 @@ in
         # install the package used for making bitwarden backups
         home.packages = with pkgs; mkIf nixosConfig.mettavi.system.apps.bitwarden.backup [ bitwarden-cli ];
 
+        # Point SSH clients at Bitwarden Desktop's SSH agent socket
+        home.sessionVariables = {
+          SSH_AUTH_SOCK = "$HOME/.bitwarden-ssh-agent.sock";
+        };
+
         # install the firefox extension
         programs.firefox.profiles."mettavi".extensions.packages =
           with pkgs.nur.repos.rycee.firefox-addons;
           optionals (config.mettavi.apps.firefox.enable) [ bitwarden ];
+
+        # Fallback so `ssh` and `git` always find the Bitwarden socket
+        # even if a launcher or subshell didn't source sessionVariables
+        programs.ssh = {
+          enable = true;
+          matchBlocks."*".identityAgent = "~/.bitwarden-ssh-agent.sock";
+        };
 
         sops.secrets = {
           # bitwarden .env file for use with cli
