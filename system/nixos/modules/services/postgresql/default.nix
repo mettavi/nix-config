@@ -85,7 +85,7 @@ in
           log_disconnections = true;
           # none, ddl (schema changes), mod (plus data modifications), all
           log_statement = "none";
-          log_min_messages = "warning"; # error, warning, notice, info, debug 1..5
+          log_min_messages = "warning"; # error, warning (default), notice, info, debug 1..5
           # stderr = Let PostgreSQL handle its own files instead of pushing to syslog
           log_destination = "stderr"; # stderr, csvlog, syslog, and eventlog
           # rotate the postgresql logs (if logging to stderr rather than syslog)
