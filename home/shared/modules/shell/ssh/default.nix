@@ -28,7 +28,7 @@ let
       # add ssh keys to ssh-agent when making the first connection
       # (helpful for caching passphrases and finding non-standard key names)
       # NB: ssh-agent must be started, eg. using NIXOS startAgent option (enabled by default on darwin)
-      # NB: this is not required if the keychain utility is installed
+      # NB: this is not required if the keychain utility or the Bitwarden SSH Agent is being used
       addKeysToAgent = "no";
       # Speeds up high-latency setups by compressing text streams
       compression = false;
