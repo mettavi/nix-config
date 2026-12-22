@@ -15,7 +15,7 @@ let
     else
       lib.trivial.release;
   currentVersion = builtins.fromJSON releaseStr;
-  inherit (lib) optionals;
+  inherit (lib) mkDefault optionals;
 in
 {
   # soothing pastel themes
@@ -63,7 +63,7 @@ in
     # manage ssh-agent and ssh-add automatically and extend caching to once per system login
     # NB: this works cross-platform and doesn't depend on macOS-specific "UseKeyChain" option in ssh config
     keychain = {
-      enable = true;
+      enable = mkDefault false;
       # do not attempt to start gpg-agent, which is currently not installed
       # NB: This option is deprecated as of v 2.9.0, as gpg-agent is no longer started by default
       # agents = [ "ssh" ];
