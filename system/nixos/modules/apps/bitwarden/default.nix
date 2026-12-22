@@ -41,12 +41,22 @@ in
     ];
 
     nixpkgs.overlays = [
-      # use the prebuilt Electron so CI doesn't compile Chromium from source
-      (final: prev: {
-        bitwarden-desktop = prev.bitwarden-desktop.override {
-          electron_43 = final.electron_43-bin;
-        };
-      })
+      (
+        final: prev:
+        let
+          # Only attributes that actually exist as -bin in your target nixpkgs
+          candidates = [
+            "electron_43"
+            "electron_45"
+          ];
+        in
+        builtins.listToAttrs (
+          map (name: {
+            inherit name;
+            value = prev."${name}-bin";
+          }) (builtins.filter (name: prev ? "${name}-bin") candidates)
+        )
+      )
     ];
 
     # the backup option relies on an email module to enable email notification of failed backups

@@ -16,9 +16,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
-          ssh-key: ${{ secrets.SSH_PRIVATE_KEY }}
-          ssh-known-hosts: github.com
-          ssh-strict: true
+          token: ${{ secrets.PAT_TOKEN }}
       - name: Set up SSH agent
         uses: webfactory/ssh-agent@v0.10.0
         with:
