@@ -6,6 +6,7 @@
 }:
 let
   cfg = config.mettavi.system.services.audiobookshelf;
+  mkContainer = config.mettavi.system.services.podman.mkContainer;
   # volumes = config.virtualisation.quadlet.volumes;
 in
 {
@@ -31,7 +32,7 @@ in
     # };{
     virtualisation.quadlet = {
       containers = {
-        audiobookshelf = {
+        audiobookshelf = mkContainer {
           autoStart = false;
           containerConfig = {
             autoUpdate = "registry";
