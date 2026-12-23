@@ -321,17 +321,20 @@ in
           SSH_AUTH_SOCK = "$HOME/.bitwarden-ssh-agent.sock";
         };
 
-        # install the firefox extension
-        programs.firefox.profiles."mettavi".extensions.packages =
-          with pkgs.nur.repos.rycee.firefox-addons;
-          optionals (config.mettavi.apps.firefox.enable) [ bitwarden ];
-
         # Fallback so `ssh` and `git` always find the Bitwarden socket
         # even if a launcher or subshell didn't source sessionVariables
         programs.ssh = {
           enable = true;
-          matchBlocks."*".identityAgent = "~/.bitwarden-ssh-agent.sock";
+          matchBlocks."*" = {
+            identityAgent = "~/.bitwarden-ssh-agent.sock";
+            identitiesOnly = true;
+          };
         };
+
+        # install the firefox extension
+        programs.firefox.profiles."mettavi".extensions.packages =
+          with pkgs.nur.repos.rycee.firefox-addons;
+          optionals (config.mettavi.apps.firefox.enable) [ bitwarden ];
 
         sops.secrets = {
           # bitwarden .env file for use with cli
