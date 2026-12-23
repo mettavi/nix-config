@@ -29,13 +29,16 @@ let
       channel = "nixpkgs-26_11";
       profile = "physical";
     };
-    ################################# NIXOS QEMU VMS #############################################
+    ################################# NIXOS QEMU TEST VMs #############################################
+    # Builds a pre-baked NixOS VM that mounts your host's /nix/store read-only
+    # via 9p/virtiofs — great for testing NixOS services, but it has no real root disk for disko + nixos-anywhere to partition
     # run "nix build -L .#nixosConfigurations.nix-guest.config.system.build.vm" to create the guest vm
     # launch the vm with "QEMU_KERNEL_PARAMS=console=ttyS0 ./result/bin/run-nixos-vm -nographic; reset"
     # For ssh connections, add QEMU_NET_OPTS="hostfwd=tcp:127.0.0.1:2222-:22"...
     # to set up port fowarding to the guest and add the "-p 2222" flag to ssh.
     # See https://nix.dev/tutorials/nixos/nixos-configuration-on-vm and
     # https://dev.to/vst/running-nixos-guests-on-qemu-3lpa
+
     # 🌟 Fully-Equipped VM (Inherits common.nix, home-manager, users, etc.)
     nix-guest-full = {
       system = "x86_64-linux";
