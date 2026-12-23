@@ -13,7 +13,10 @@ in
   options.mettavi.system.userConfig = mkOption {
     type = types.attrsOf (
       types.submodule (
-        { name, ... }:
+        { name, ... }@subArgs:
+        let
+          subCfg = subArgs.config;
+        in
         {
           options = {
             enable = mkOption {
@@ -23,7 +26,7 @@ in
             };
             username = mkOption {
               type = types.str;
-              default = "timotheos";
+              default = name; # Defaults to the attrset key ("timotheos", etc.)
               description = "The same as the attribute name, but useful for reference within the user module";
             };
             userId = mkOption {
@@ -33,7 +36,7 @@ in
             };
             description = mkOption {
               type = types.str;
-              default = "${cfg_username}";
+              default = subCfg.username;
               description = "A description of the user account.";
             };
             fullname = mkOption {
@@ -46,9 +49,18 @@ in
               default = "";
               description = "The email address of the user.";
             };
+            hasPassword = mkOption {
+              type = types.bool;
+              default = true;
+              description = "Whether to load a SOPS-managed hashed password for this user.";
+            };
             passwordHashFile = mkOption {
-              type = types.str;
-              default = config.sops.secrets."users/${cfg_username}/${cfg_username}-${hostname}-hashpw".path;
+              type = types.nullOr types.str;
+              default =
+                if subCfg.hasPassword then
+                  config.sops.secrets."users/${cfg_username}/${cfg_username}-${hostname}-hashpw".path
+                else
+                  null;
               description = "The hashed password file for the user.";
             };
             sudo = mkOption {
