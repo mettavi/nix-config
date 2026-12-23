@@ -23,6 +23,7 @@ let
     "noatime"
   ];
   cfg = config.mettavi.system.devices.disko-btrfs;
+  gnomeEnabled = config.mettavi.system.desktops.gnome.enable or false;
 in
 {
   options.mettavi.system.devices.disko-btrfs = with lib.types; {
@@ -85,23 +86,19 @@ in
         "@admincontainers" = {
           mountpoint = mkDefault "/home/${username}/.local/share/containers";
           mountOptions = mkDefault (
-            optionals config.mettavi.system.desktops.gnome.enable [ "x-gvfs-trash" ]
-            ++ commonOptions
-            ++ btrfsOptions
+            optionals gnomeEnabled [ "x-gvfs-trash" ] ++ commonOptions ++ btrfsOptions
           );
         };
         "@admindownloads" = {
           mountpoint = mkDefault "/home/${username}/Downloads";
           mountOptions = mkDefault (
-            optionals config.mettavi.system.desktops.gnome.enable [ "x-gvfs-trash" ]
-            ++ commonOptions
-            ++ btrfsOptions
+            optionals gnomeEnabled [ "x-gvfs-trash" ] ++ commonOptions ++ btrfsOptions
           );
         };
         "@adminmedia" = {
           mountpoint = mkDefault "/home/${username}/media";
           mountOptions = mkDefault (
-            optionals config.mettavi.system.desktops.gnome.enable [
+            optionals gnomeEnabled [
               "x-gvfs-hide"
               "x-gvfs-trash"
             ]
@@ -142,6 +139,22 @@ in
 
       systemd =
         let
+          adminContainersEnabled = cfg.subvolumes."@admincontainers".enable or false;
+          adminDownloadsEnabled = cfg.subvolumes."@admindownloads".enable or false;
+          adminMediaEnabled = cfg.subvolumes."@adminmedia".enable or false;
+          homePaths = [
+            "/home/${username}"
+          ]
+          ++ optionals adminContainersEnabled [
+            "/home/${username}/.local/share/containers"
+          ]
+          ++ optionals adminDownloadsEnabled [
+            "/home/${username}/Downloads"
+          ]
+          ++ optionals adminMediaEnabled [
+            "/home/${username}/media"
+          ];
+          homeMounts = map nocowSysMounts homePaths;
           nocowVols = [
             "@libvirtimgs"
             "@swap"
@@ -157,19 +170,34 @@ in
               if subvol != null && subvol.enable then subvol.mountpoint else null
             ) nocowVols
           );
-
           nocowSysMounts = path: "${utils.escapeSystemdPath path}.mount";
         in
         {
           # execute the systemd tmpfiles rules below AFTER the btrfs subvolumes have been mounted
           services.systemd-tmpfiles-setup = {
-            requires = map nocowSysMounts nocowPaths;
-            after = map nocowSysMounts nocowPaths;
+            requires = (map nocowSysMounts nocowPaths) ++ homeMounts;
+            after = (map nocowSysMounts nocowPaths) ++ homeMounts;
           };
           # set the swap subvolume to no COW even though the swap file will be set up correctly
           # see https://github.com/nix-community/disko/issues/493 for details
           # type path mode user group (expiry) (argument)
-          tmpfiles.rules = map (path: "h ${path} - - - - +C") nocowPaths;
+          tmpfiles.rules =
+            (map (path: "h ${path} - - - - +C") nocowPaths)
+            ++ [
+              "d /home/${username} 0700 ${username} users -"
+              "d /home/${username}/.cache 0755 ${username} users -"
+            ]
+            ++ optionals adminContainersEnabled [
+              "d /home/${username}/.local 0755 ${username} users -"
+              "d /home/${username}/.local/share 0755 ${username} users -"
+              "d /home/${username}/.local/share/containers 0700 ${username} users -"
+            ]
+            ++ optionals adminDownloadsEnabled [
+              "d /home/${username}/Downloads 0755 ${username} users -"
+            ]
+            ++ optionals adminMediaEnabled [
+              "d /home/${username}/media 0755 ${username} users -"
+            ];
         };
     })
   ];
