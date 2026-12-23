@@ -191,6 +191,7 @@ in
         fzf.enable = true;
         nh.enable = true;
         nvim-wrap.enable = true;
+        ssh.publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILLefqc5FD0nZQLMUF6xfUTSZItumpd7AWPe0MP2JzoI timotheos@oona";
         tmux.enable = true;
         yazi.enable = true;
       };
