@@ -292,9 +292,9 @@ with lib;
                 "@root" = {
                   exclusions = [
                     ".Trash-0"
-                    "/var/backup/postgresql/*.prev.sql"
+                    "var/backup/postgresql/*.prev.sql"
                     # do not backup temporary VMs
-                    "/var/lib/libvirt/images/test"
+                    "var/lib/libvirt/images/test"
                   ];
                   mount = "/";
                   paths = [
