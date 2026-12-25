@@ -20,14 +20,14 @@ in
     services = {
       postgresqlBackup = {
         enable = true;
-        # uses pg_dumpall
-        backupAll = config.services.postgresqlBackup.databases == [ ];
+        # Backup all databases using pg_dumpall (incompatible with
+        # 'postgresqlBackup.databases' option below)
+        backupAll = config.services.postgresqlBackup.databases == [ ]; # boolean
         # restic dedupe works better without compression
         compression = "none";
         compressionLevel = 6;
-        databases = [
-          "immich"
-        ];
+        # databases are enabled per module (e.g. immich, paperless, etc.) rather than hard-coded here
+        # databases = [ ];
         location = "/var/backup/postgresql";
         pgdumpOptions = "--clean --if-exists";
         pgdumpAllOptions = "";
