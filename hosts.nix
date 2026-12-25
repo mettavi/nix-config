@@ -161,7 +161,6 @@ in
             {
               networking.hostName = initAttrs.targetHost;
               nixpkgs.hostPlatform.system = initAttrs.system;
-              system.stateVersion = "26.11";
 
               users.users.root.openssh.authorizedKeys.keys = adminKeys;
 
