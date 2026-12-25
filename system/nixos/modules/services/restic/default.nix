@@ -659,46 +659,48 @@ in
 
       # LAYER 3: The Success Notification Service definition
       (mkIf cfg.desktopNotifications (
-      (mapAttrs' (
-        name: job:
-        nameValuePair "notify-backup-success-${name}" {
-          enable = true;
-          description = "Notify on successful backup";
-          serviceConfig = {
-            Type = "oneshot";
-            User = "${username}";
-          };
-          script = mkNotify {
-            runAsUser = username; # This triggers the sudo wrapper
-            title = "Restic Backup";
-            msg = "Job '${name}' finished successfully. You can unplug the drive.";
-          };
-        }
-      ) enabledJobs)
+        mapAttrs' (
+          name: job:
+          nameValuePair "notify-backup-success-${name}" {
+            enable = true;
+            description = "Notify on successful backup";
+            serviceConfig = {
+              Type = "oneshot";
+              User = "${username}";
+            };
+            script = mkNotify {
+              runAsUser = username; # This triggers the sudo wrapper
+              title = "Restic Backup";
+              msg = "Job '${name}' finished successfully. You can unplug the drive.";
+            };
+          }
+        ) enabledJobs
+      ))
 
       # LAYER 4: The Failure Notification Service definition
       # send desktop notifications about failed backups using libnotify
       (mkIf cfg.desktopNotifications (
-      (mapAttrs' (
-        name: job:
-        nameValuePair "notify-backup-failed-${name}" {
-          enable = true;
-          description = "Notify on failed backup";
-          serviceConfig = {
-            Type = "oneshot";
-            User = "${username}";
-          };
-          script = mkNotify {
-            runAsUser = username; # This triggers the sudo wrapper
-            urgency = "critical";
-            icon = "error";
-            timeout = 0; # Stays on screen until clicked
-            title = "Backup failed";
-            # We use a subshell to grab the journal logs for the message
-            msg = "$(journalctl -u restic-backups-${name} -n 5 -o cat)";
-          };
-        }
-      ) enabledJobs)
+        mapAttrs' (
+          name: job:
+          nameValuePair "notify-backup-failed-${name}" {
+            enable = true;
+            description = "Notify on failed backup";
+            serviceConfig = {
+              Type = "oneshot";
+              User = "${username}";
+            };
+            script = mkNotify {
+              runAsUser = username; # This triggers the sudo wrapper
+              urgency = "critical";
+              icon = "error";
+              timeout = 0; # Stays on screen until clicked
+              title = "Backup failed";
+              # We use a subshell to grab the journal logs for the message
+              msg = "$(journalctl -u restic-backups-${name} -n 5 -o cat)";
+            };
+          }
+        ) enabledJobs
+      ))
 
       # LAYER 5: Rotating restic check (read-data-subset cycles through 1/7 ... 7/7)
       (mapAttrs' (
