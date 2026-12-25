@@ -323,6 +323,7 @@ in
     sops.secrets = {
       "users/${username}/immich.env" = {
         sopsFile = "${secrets_path}/secrets/apps/immich.yaml";
+        owner = config.services.immich.user;
       };
     };
 
