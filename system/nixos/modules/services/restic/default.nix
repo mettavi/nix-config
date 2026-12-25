@@ -634,10 +634,8 @@ in
           };
           # Universal notification triggers
           onSuccess = [
-            "notify-backup-success-${name}.service"
             "restic-check-${name}.service"
-          ];
-          onFailure = [ "notify-backup-failed-${name}.service" ];
+          ]
           ++ (optional cfg.desktopNotifications "notify-backup-success-${name}.service");
           onFailure = optional cfg.desktopNotifications "notify-backup-failed-${name}.service";
           path = with pkgs; [
@@ -793,7 +791,7 @@ in
                 --log-level INFO --log-file=$LOGFILE \
                 --b2-hard-delete --checkers 50 --transfers 50 \
                 --stats 2m --order-by size,mixed,75 --max-backlog 10000 --progress --retries 1 --fast-list \
-                sync "${job.repo}/${name}/restic" b2:${hostname}-g14/restic/
+                sync "${job.repo}/${name}-${username}/restic" b2:${hostname}-g14/restic/
             '';
         }
       ) diskJobs)
