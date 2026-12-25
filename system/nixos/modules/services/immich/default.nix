@@ -25,6 +25,11 @@ in
       # immich-go # tool for bulk-uploads
     ];
 
+    # add the immich database to the postgresqlBackup module
+    services.postgresqlBackup.databases = [
+      "immich"
+    ];
+
     services.immich = {
       enable = true;
       user = "immich";
