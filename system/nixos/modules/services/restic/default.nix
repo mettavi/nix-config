@@ -796,7 +796,7 @@ in
                 sync "${job.repo}/${name}/restic" b2:${hostname}-g14/restic/
             '';
         }
-      ) enabledJobs)
+      ) diskJobs)
     ];
 
     systemd.timers = mapAttrs' (
@@ -812,7 +812,7 @@ in
           RandomizedDelaySec = "1h";
         };
       }
-    ) enabledJobs;
+    ) diskJobs;
 
     systemd.tmpfiles.rules = [
       # Type  Path                  Mode  User        Group       Age  Argument
