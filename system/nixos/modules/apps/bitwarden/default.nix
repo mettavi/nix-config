@@ -325,7 +325,7 @@ in
         # even if a launcher or subshell didn't source sessionVariables
         programs.ssh = {
           enable = true;
-          matchBlocks."*" = {
+          settings."*" = {
             identityAgent = "~/.bitwarden-ssh-agent.sock";
             identitiesOnly = true;
           };
