@@ -623,14 +623,19 @@ in
                   fi
               '';
           # Logic for Cloud/Other jobs (No popup, just snapshots)
-          cloudPrepare = "${backupPrep}";
+          cloudPrepare =
+            pkgs.writeShellScriptBin "cloudPrepare" # bash
+              ''
+                ${backupPrep}
+              '';
         in
         nameValuePair "restic-backups-${name}" {
           serviceConfig = {
             # ExecCondition: with exit code 1 through 254 (inclusive),
             # the remaining commands are skipped but the unit is not marked as failed
             # Choose the right preparation script based on job type
-            ExecCondition = if isDiskJob then "${diskPrepare}/bin/diskPrepare" else cloudPrepare;
+            ExecCondition =
+              if isDiskJob then "${diskPrepare}/bin/diskPrepare" else "${cloudPrepare}/bin/cloudPrepare";
           };
           # Universal notification triggers
           onSuccess = [
