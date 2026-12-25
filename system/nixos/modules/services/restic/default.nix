@@ -821,5 +821,11 @@ in
       # failsafe to fix permissions if necessary (the script already creates the directory)
       "d      /var/lib/restic-check 0700  root        root        -    -"
     ];
+
+    # Ensure home-manager sops.templates."rclone.conf" is created even when
+    # ${username} isn't logged in via SSH at 3:00 AM
+    users.users."${username}" = {
+      linger = true;
+    };
   };
 }
