@@ -5,6 +5,9 @@
   ...
 }:
 let
+  adminKeys = [
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILLefqc5FD0nZQLMUF6xfUTSZItumpd7AWPe0MP2JzoI timotheos@oona"
+  ];
   # -------------------------------------------------------------
   # 1. DATA MATRICES: Centralized configurations list
   # -------------------------------------------------------------
@@ -158,6 +161,7 @@ in
               nixpkgs.config.allowUnfree = true;
               # The Git revision of the top-level flake from which this configuration was built
               system.configurationRevision = self.rev or self.dirtyRev or null;
+              users.users.root.openssh.authorizedKeys.keys = adminKeys;
 
               users.users.${initAttrs.username} = {
                 isNormalUser = true;
@@ -167,7 +171,9 @@ in
                   "networkmanager"
                   "wheel"
                 ];
+                openssh.authorizedKeys.keys = adminKeys;
               };
+
               nix.settings.experimental-features = [
                 "nix-command"
                 "flakes"
