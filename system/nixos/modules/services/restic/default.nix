@@ -218,6 +218,11 @@ in
       default = false;
       description = "Set up and configure restic backup jobs";
     };
+    desktopNotifications = mkOption {
+      type = types.bool;
+      default = config.mettavi.system.desktops.gnome.enable or false;
+      description = "Whether to send desktop notifications using zenity or notify-send (disable on VPS hosts)";
+    };
     jobs = mkOption {
       type =
         with lib.types;
@@ -451,8 +456,10 @@ in
                   echo "ERROR: PostgreSQL session failed!" >> ${logFile}
                   rm -f "$label_file" "$spcmap_file"
                   # Notify user on failure (using your existing WAYLAND_ENV logic)
-                  /run/wrappers/bin/sudo -u ${username} env $WAYLAND_ENV \
-                  ${pkgs.zenity}/bin/zenity --error --title="Backup Error" --text="PostgreSQL snapshot session failed. Check ${logFile}"
+                  ${optionalString cfg.desktopNotifications ''
+                    /run/wrappers/bin/sudo -u ${username} env $WAYLAND_ENV \
+                    ${pkgs.zenity}/bin/zenity --error --title="Backup Error" --text="PostgreSQL snapshot session failed. Check ${logFile}"
+                  ''}
                   exit 1
                 fi
 
@@ -626,6 +633,8 @@ in
             "restic-check-${name}.service"
           ];
           onFailure = [ "notify-backup-failed-${name}.service" ];
+          ++ (optional cfg.desktopNotifications "notify-backup-success-${name}.service");
+          onFailure = optional cfg.desktopNotifications "notify-backup-failed-${name}.service";
           path = with pkgs; [
             coreutils
             cryptsetup
@@ -649,6 +658,7 @@ in
       ) diskJobs)
 
       # LAYER 3: The Success Notification Service definition
+      (mkIf cfg.desktopNotifications (
       (mapAttrs' (
         name: job:
         nameValuePair "notify-backup-success-${name}" {
@@ -668,6 +678,7 @@ in
 
       # LAYER 4: The Failure Notification Service definition
       # send desktop notifications about failed backups using libnotify
+      (mkIf cfg.desktopNotifications (
       (mapAttrs' (
         name: job:
         nameValuePair "notify-backup-failed-${name}" {
