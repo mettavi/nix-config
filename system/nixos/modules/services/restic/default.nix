@@ -379,6 +379,7 @@ in
         name: job:
         let
           isDiskJob = (job.vol_label != "");
+          logFile = "/var/log/restic-pg-prep.log";
 
           backupPrep =
             let
@@ -386,26 +387,12 @@ in
               pgPkg = config.services.postgresql.package;
               pgVolumeName = "@vlpostgres";
               pgVolumeMount = "/var/lib/postgresql";
-              logFile = "/var/log/restic-pg-prep.log";
-              # Set your threshold (e.g., 90% full)
-              threshold = 90;
             in
             # bash
             ''
               echo "--- Backup Prep Started $(date) ---" > ${logFile}
               START_TIME=$(date +%s)
 
-              # 1. DISK SPACE CHECK
-              # This checks the mount point of your USB drive
-              DISK_USAGE=$(df --output=pcent "${mountPath}" | tail -1 | tr -dc '0-9')
-              echo "USB Disk Usage: $DISK_USAGE%" >> ${logFile}
-
-              if [ "$DISK_USAGE" -gt ${toString threshold} ]; then
-                echo "WARNING: USB Disk is $DISK_USAGE% full!" >> ${logFile}
-                /run/wrappers/bin/sudo -u ${username} env $WAYLAND_ENV \
-                  ${pkgs.zenity}/bin/zenity --warning --title="Disk Space Warning" \
-                  --text="USB Drive is $DISK_USAGE% full. Backup may fail." --timeout=10 &
-              fi
 
               # 2. CLEANUP: Delete stale snapshots before starting
               echo "Cleaning up old snapshots..." >> ${logFile}
@@ -498,124 +485,142 @@ in
                 db: "${pkgs.systemd}/bin/systemctl start postgresqlBackup-${db}.service >> ${logFile} 2>&1"
               ) dbs}
 
-              # 6. BACKUP AND ENCRYPT LUKS HEADERS
-              # code adapted from https://oneuptime.com/blog/post/2026-03-04-backup-restore-luks-headers-rhel-9/view
-              LUKS_DIR="/var/backup/luks"
-              DATE=$(date +%Y%m%d)
-              RETENTION_DAYS=90
-              mkdir -p "$LUKS_DIR"
-
-              # Back up headers for all LUKS devices
-              for dev in $(blkid -t TYPE=crypto_LUKS -o device 2>/dev/null); do
-                SAFE_NAME=$(echo "$dev" | tr '/' '_')
-                HEADER_FILE="''${LUKS_DIR}/luks-header''${SAFE_NAME}-''${DATE}.img.enc"
-                INFO_FILE="''${LUKS_DIR}/luks-info''${SAFE_NAME}-''${DATE}.txt"
-
-                echo "Backing up and encrypting header for $dev..."
-
-                # backup and encrypt the luks headers using openssl
-                cryptsetup luksHeaderBackup "$dev" --header-backup-file - | openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -pass file:${
-                  config.sops.secrets."users/${username}/t7-ssl-encpass".path
-                } -out "$HEADER_FILE"
-
-                if [ $? -eq 0 ]; then
-                  logger -t luks-backup "Backed up LUKS header for $dev"
-                else
-                  logger -t luks-backup -p err "Failed to back up LUKS header for $dev"
-                fi
-
-                # Save device information
-                {
-                  echo "LUKS Header Backup Information"
-                  echo "=============================="
-                  echo "Date: $(date)"
-                  echo "Device: $dev"
-                  echo "Hostname: $(hostname)"
-                  echo ""
-                  echo "--- blkid output ---"
-                  blkid "$dev"
-                  echo ""
-                  echo "--- LUKS Dump ---"
-                  cryptsetup luksDump "$dev"
-                  echo ""
-                  echo "--- lsblk output ---"
-                  lsblk "$dev"
-                } > "$INFO_FILE"
-
-                echo "  Header: $HEADER_FILE"
-                echo "  Info:   $INFO_FILE"
-
-              done
-
-              echo ""
-              echo "All LUKS headers backed up to $LUKS_DIR"
-
-              # Clean up old luks header backups
-              find "$LUKS_DIR" -name "luks-header*.img.gpg" -mtime +''${RETENTION_DAYS} -delete
-
               END_TIME=$(date +%s)
               DURATION=$((END_TIME - START_TIME))
               echo "Backup Prep Finished Successfully in $DURATION seconds." >> ${logFile}
             '';
 
-          # The actual mount point (parent of the repo folder)
-          mountPath = "/run/media/${username}/${job.vol_label}";
-
           # Logic specifically for USB/Disk jobs
           diskPrepare =
+            let
+              # The actual mount point (parent of the repo folder)
+              mountPath = "/run/media/${username}/${job.vol_label}";
+              # Set your threshold (e.g., 90% full)
+              threshold = 90;
+            in
             pkgs.writeShellScriptBin "diskPrepare" # bash
               ''
                 # 1. MOUNT GUARD: Check if the path is actually a mount point
-                if ! ${pkgs.util-linux}/bin/mountpoint -q "${mountPath}"; then
-                  echo "ERROR: ${mountPath} is not a mount point. Aborting to save root partition."
-                  # Exit with 255 so systemd "ExecCondition" knows the 'preparation' failed
-                  exit 255
-                fi
+                    if ! ${pkgs.util-linux}/bin/mountpoint -q "${mountPath}"; then
+                    echo "ERROR: ${mountPath} is not a mount point. Aborting to save root partition."
+                    # Exit with 255 so systemd "ExecCondition" knows the 'preparation' failed
+                    exit 255
+                    fi
 
-                # 2. Identify the user's environment
-                # We need to tell Zenity WHERE to show up.
-                USER_ID=$(id -u ${username})
+                    # 2. DISK SPACE CHECK
+                    # This checks the mount point of your USB drive
+                    DISK_USAGE=$(df --output=pcent "${mountPath}" | tail -1 | tr -dc '0-9')
+                    echo "USB Disk Usage: $DISK_USAGE%" >> ${logFile}
 
-                # 3. AUTO-DETECT WAYLAND SOCKET
-                # This finds wayland-0, wayland-1, etc., dynamically
-                WAYLAND_SOCKET=$(ls /run/user/$USER_ID/wayland-* | head -n 1 | xargs basename)
+                    if [ "$DISK_USAGE" -gt ${toString threshold} ]; then
+                    echo "WARNING: USB Disk is $DISK_USAGE% full!" >> ${logFile}
+                    /run/wrappers/bin/sudo -u ${username} env $WAYLAND_ENV \
+                    ${pkgs.zenity}/bin/zenity --warning --title="Disk Space Warning" \
+                    --text="USB Drive is $DISK_USAGE% full. Backup may fail." --timeout=10 &
+                    fi
 
-                # We define the Wayland environment once to keep things clean
-                # Note: wayland-0 is the default for the first logged-in user
-                # We add DBUS_SESSION_BUS_ADDRESS explicitly to fix the "Transport" error
-                WAYLAND_ENV="WAYLAND_DISPLAY=$WAYLAND_SOCKET XDG_RUNTIME_DIR=/run/user/$USER_ID XDG_CURRENT_DESKTOP=GNOME GDK_BACKEND=wayland XDG_SESSION_TYPE=wayland DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$USER_ID/bus"
+                    # 3. Identify the user's environment
+                    # We need to tell Zenity WHERE to show up.
+                    USER_ID=$(id -u ${username})
 
-                # 4. Run Zenity as the user and capture the exit code
-                # --question: creates a Yes/No dialog
-                # --timeout: automatically continues after 30 seconds
-                # NB: USE THE SUDO WRAPPER ON NIXOS, because "sudo needs setuid to work, 
-                # but the package itself in nixpkgs can’t have it"
-                if /run/wrappers/bin/sudo -u ${username} env $WAYLAND_ENV \
-                  ${pkgs.zenity}/bin/zenity --question --title="Backup: ${name}" \
-                  --text="USB Disk '${job.vol_label}' detected. Start backup?" --timeout=30; then
+                    # 4. AUTO-DETECT WAYLAND SOCKET
+                    # This finds wayland-0, wayland-1, etc., dynamically
+                    WAYLAND_SOCKET=$(ls /run/user/$USER_ID/wayland-* | head -n 1 | xargs basename)
 
-                  ZEN_EXIT=$?
-                else
-                  ZEN_EXIT=$?
-                fi  
+                    # We define the Wayland environment once to keep things clean
+                    # Note: wayland-0 is the default for the first logged-in user
+                    # We add DBUS_SESSION_BUS_ADDRESS explicitly to fix the "Transport" error
+                    WAYLAND_ENV="WAYLAND_DISPLAY=$WAYLAND_SOCKET XDG_RUNTIME_DIR=/run/user/$USER_ID XDG_CURRENT_DESKTOP=GNOME GDK_BACKEND=wayland XDG_SESSION_TYPE=wayland DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$USER_ID/bus"
 
-                # 5. Evaluate the Exit Code
-                # 0 = Yes, 5 = Timeout. We proceed for both.
-                if [ "$ZEN_EXIT" -eq 0 ] || [ "$ZEN_EXIT" -eq 5 ]; then
-                  if [ "$ZEN_EXIT" -eq 5 ]; then
+                    # 5. Run Zenity as the user and capture the exit code
+                    # --question: creates a Yes/No dialog
+                    # --timeout: automatically continues after 30 seconds
+                    # NB: USE THE SUDO WRAPPER ON NIXOS, because "sudo needs setuid to work, 
+                    # but the package itself in nixpkgs can’t have it"
+                    if /run/wrappers/bin/sudo -u ${username} env $WAYLAND_ENV \
+                    ${pkgs.zenity}/bin/zenity --question --title="Backup: ${name}" \
+                    --text="USB Disk '${job.vol_label}' detected. Start backup?" --timeout=30; then
+
+                    ZEN_EXIT=$?
+                    else
+                    ZEN_EXIT=$?
+                    fi  
+
+                    # 6. Evaluate the Exit Code
+                    # 0 = Yes, 5 = Timeout. We proceed for both.
+                    if [ "$ZEN_EXIT" -eq 0 ] || [ "$ZEN_EXIT" -eq 5 ]; then
+                    if [ "$ZEN_EXIT" -eq 5 ]; then
                     echo "Zenity timed out. Proceeding with backup by default..."
-                  else
+                    else
                     echo "User clicked YES. Starting backup..."
+                    fi
+
+                    # 7. BACKUP AND ENCRYPT LUKS HEADERS
+                    # code adapted from https://oneuptime.com/blog/post/2026-03-04-backup-restore-luks-headers-rhel-9/view
+                    LUKS_DIR="/var/backup/luks"
+                    DATE=$(date +%Y%m%d)
+                    RETENTION_DAYS=90
+                    mkdir -p "$LUKS_DIR"
+
+                    # Back up headers for all LUKS devices
+                    for dev in $(blkid -t TYPE=crypto_LUKS -o device 2>/dev/null); do
+                    SAFE_NAME=$(echo "$dev" | tr '/' '_')
+                    HEADER_FILE="''${LUKS_DIR}/luks-header''${SAFE_NAME}-''${DATE}.img.enc"
+                    INFO_FILE="''${LUKS_DIR}/luks-info''${SAFE_NAME}-''${DATE}.txt"
+
+                    echo "Backing up and encrypting header for $dev..."
+
+                    # backup and encrypt the luks headers using openssl
+                    cryptsetup luksHeaderBackup "$dev" --header-backup-file - | openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -pass file:${
+                      config.sops.secrets."users/${username}/t7-ssl-encpass".path
+                    } -out "$HEADER_FILE"
+
+                    if [ $? -eq 0 ]; then
+                    logger -t luks-backup "Backed up LUKS header for $dev"
+                    else
+                    logger -t luks-backup -p err "Failed to back up LUKS header for $dev"
+                    fi
+
+                    # Save device information
+                    {
+                    echo "LUKS Header Backup Information"
+                    echo "=============================="
+                    echo "Date: $(date)"
+                            echo "Device: $dev"
+                    echo "Hostname: $(hostname)"
+                    echo ""
+                    echo "--- blkid output ---"
+                    blkid "$dev"
+                    echo ""
+                    echo "--- LUKS Dump ---"
+                    cryptsetup luksDump "$dev"
+                    echo ""
+                    echo "--- lsblk output ---"
+                    lsblk "$dev"
+                    } > "$INFO_FILE"
+
+                    echo "  Header: $HEADER_FILE"
+                    echo "  Info:   $INFO_FILE"
+
+                    done
+
+                    echo ""
+                    echo "All LUKS headers backed up to $LUKS_DIR"
+
+                    # Clean up old luks header backups
+                    find "$LUKS_DIR" -name "luks-header*.img.enc" -mtime +''${RETENTION_DAYS} -delete
+
+                  END_TIME=$(date +%s)
+                  DURATION=$((END_TIME - START_TIME))
+                  echo "Backup Prep Finished Successfully in $DURATION seconds." >> ${logFile}
+
+                    ${backupPrep}
+                  else
+                    # If exit code is 1 (User clicked NO) or anything else (ESC/Closed window), exit with status 1
+                    # inside a systemd "ExecCondition" (see below) so the service doesn't "fail," it just skips.
+                    echo "User explicitly cancelled (Exit Code: $ZEN_EXIT). Skipping backup."
+                    exit 1
                   fi
-
-                  ${backupPrep}
-
-                else
-                  # If exit code is 1 (User clicked NO) or anything else (ESC/Closed window), exit with status 1
-                  # inside a systemd "ExecCondition" (see below) so the service doesn't "fail," it just skips.
-                  echo "User explicitly cancelled (Exit Code: $ZEN_EXIT). Skipping backup."
-                  exit 1
-                fi
               '';
           # Logic for Cloud/Other jobs (No popup, just snapshots)
           cloudPrepare = "${backupPrep}";
@@ -732,11 +737,6 @@ in
               LAST=0
             fi
 
-            # Advance, wrapping back to 1 after TOTAL
-            NEXT=$(( (LAST % TOTAL) + 1 ))
-
-            echo "Running restic check --read-data-subset ''${NEXT}/''${TOTAL}"
-            # fail explicitly, even though "set -e" is auto-added by the nixos script wrapper
             RESTIC_PASSWORD_FILE="${config.sops.secrets."users/${username}/restic-${name}".path}" \
               ${pkgs.restic}/bin/restic check \
                 --with-cache \
