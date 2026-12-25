@@ -1,8 +1,8 @@
 return { -- lze specs need a name
   "alpha-nvim",
   auto_enable = true,
+  lazy = false,
   -- cmd = { "" },
-  event = "VimEnter",
   -- ft = "",
   -- keys = "",
   -- colorscheme = "",

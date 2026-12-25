@@ -67,6 +67,7 @@ let
 
       specs.general = {
         data = with pkgs.vimPlugins; [
+          alpha-nvim
           auto-session
           better-escape-nvim
           bufferline-nvim
@@ -169,7 +170,6 @@ let
           #   # You can override defaults from the parent spec here
           #   lazy = false;
           # }
-          alpha-nvim
           # blink-cmp
           # blink-compat
           comment-nvim
