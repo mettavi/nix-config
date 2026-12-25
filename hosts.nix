@@ -154,13 +154,15 @@ in
           };
           modules = [
             inputs.disko.nixosModules.disko
-            ./hosts/${initAttrs.targetHost}/configuration.nix
+            ./system/nixos/modules/devices/disko-btrfs/default.nix
+            ./hosts/${initAttrs.targetHost}/disko-config.nix
+            (inputs."${initAttrs.channel}" + "/nixos/modules/installer/scan/not-detected.nix")
+            (inputs."${initAttrs.channel}" + "/nixos/modules/profiles/qemu-guest.nix")
             {
               networking.hostName = initAttrs.targetHost;
-              nixpkgs.hostPlatform = initAttrs.system;
-              nixpkgs.config.allowUnfree = true;
-              # The Git revision of the top-level flake from which this configuration was built
-              system.configurationRevision = self.rev or self.dirtyRev or null;
+              nixpkgs.hostPlatform.system = initAttrs.system;
+              system.stateVersion = "26.11";
+
               users.users.root.openssh.authorizedKeys.keys = adminKeys;
 
               users.users.${initAttrs.username} = {
@@ -178,20 +180,9 @@ in
                 "nix-command"
                 "flakes"
               ];
-              programs.git.enable = true;
-              programs.vim.enable = true;
               services.openssh = {
                 # Enable the OpenSSH daemon
                 enable = true;
-                # create a host key
-                hostKeys = [
-                  {
-                    comment = "root@${initAttrs.targetHost}";
-                    path = "/etc/ssh/ssh_${initAttrs.targetHost}_ed25519_key";
-                    rounds = 100;
-                    type = "ed25519";
-                  }
-                ];
                 settings.PermitRootLogin = "prohibit-password";
               };
             }
