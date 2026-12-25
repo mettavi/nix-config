@@ -253,22 +253,33 @@ in
             };
           };
           oauth = {
+            # skip the login page and automatically start the OAuth login process
             autoLaunch = false;
+            # automatically register a user the first time they sign in
             autoRegister = true;
-            buttonText = "Login with OAuth";
-            clientId = "";
-            clientSecret = "";
+            buttonText = "Login with Pocket ID";
+            clientId = "48b2fd91-1a53-4c24-b3d6-e7d53f19955f";
+            # load this value from the secrets immich.env file
+            # clientSecret = "";
+            # for user without storage quota claim (empty for unlimited quota)
             defaultStorageQuota = null;
-            enabled = false;
-            issuerUrl = "";
+            enabled = true;
+            # Self-discovery URL for client
+            issuerUrl = "https://id.mettavi.cloud/.well-known/openid-configuration";
+            # alternative mobile redirect URI
             mobileOverrideEnabled = false;
             mobileRedirectUri = "";
+            # algorithm to sign the userinfo response
             profileSigningAlgorithm = "none";
+            # user's role
             roleClaim = "immich_role";
             scope = "openid email profile";
+            # algorithm used to sign the id token
             signingAlgorithm = "RS256";
             storageLabelClaim = "preferred_username";
+            # GiB: -1 for unlimited, 0 to block uploads, any positive value for a fixed quota
             storageQuotaClaim = "immich_quota";
+            # wait for HTTP requests
             timeout = 30000;
             tokenEndpointAuthMethod = "client_secret_post";
           };
