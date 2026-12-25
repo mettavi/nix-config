@@ -4,7 +4,6 @@
   inputs,
   lib,
   nixosConfig ? { },
-  options,
   ...
 }:
 with lib;
@@ -14,7 +13,6 @@ let
   # Point to .pub when Bitwarden SSH Agent holds the private key; fall back to private key path otherwise
   pubSuffix = optionalString (cfg.publicKey != null) ".pub";
   useBitwardenAgent = nixosConfig.mettavi.system.apps.bitwarden.enable or false;
-  useNewSsh = options.programs.ssh ? settings;
   username = config._module.args.sops_username or config.home.username;
   # Shared SSH host blocks
   sshBlocks = {
@@ -48,15 +46,12 @@ let
       serverAliveInterval = 15;
       # Allow up to 4 missed pings (1 minute total) before giving up on a dead socket
       serverAliveCountMax = 4;
+      tcpKeepAlive = true;
       userKnownHostsFile = "~/.ssh/known_hosts";
     }
     // optionalAttrs useBitwardenAgent {
       identityAgent = "~/.bitwarden-ssh-agent.sock";
-    }
-    // (
-      # Let the OS track TCP connections alongside OpenSSH protocols
-      if useNewSsh then { tcpKeepAlive = true; } else { extraOptions.TCPKeepAlive = "yes"; }
-    );
+    };
   };
 in
 {
@@ -81,20 +76,12 @@ in
       force = true;
     };
 
-    # Use programs.ssh.settings on HM >= 26.05
     programs.ssh = {
       enable = true;
       enableDefaultConfig = false;
     }
-    // (
-      if options.programs.ssh ? settings then
-        {
-          settings = sshBlocks;
-        }
-      else
-        {
-          matchBlocks = sshBlocks;
-        }
-    );
+    // {
+      settings = sshBlocks;
+    };
   };
 }
