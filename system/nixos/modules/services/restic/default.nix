@@ -358,7 +358,7 @@ in
                   [ ]
               ) job.volumes
             );
-            repository = "${job.repo}${name}/restic";
+            repository = "${job.repo}${name}-${username}/restic";
             user = "${job.user}";
           }
         ]
