@@ -714,6 +714,9 @@ in
           };
           environment = {
             RESTIC_REPOSITORY = config.services.restic.backups.${name}.repository;
+          }
+          // lib.optionalAttrs (config.services.restic.backups.${name}.rcloneConfigFile != null) {
+            RCLONE_CONFIG = config.services.restic.backups.${name}.rcloneConfigFile;
           };
           script = ''
             STATE_DIR="/var/lib/restic-check"
