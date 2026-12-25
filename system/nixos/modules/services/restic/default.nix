@@ -394,7 +394,7 @@ in
               START_TIME=$(date +%s)
 
 
-              # 2. CLEANUP: Delete stale snapshots before starting
+              # 1. CLEANUP: Delete stale snapshots before starting
               echo "Cleaning up old snapshots..." >> ${logFile}
               ${concatMapAttrsStringSep "\n" (
                 vol: pth:
@@ -408,7 +408,7 @@ in
                 ''
               ) job.volumes}
 
-              # 3. ATOMIC DATABASE SESSION
+              # 2. ATOMIC DATABASE SESSION
               echo "Starting PostgreSQL backup session..." >> ${logFile}
               echo "(NB: If there is a 'collation version mismatch' warning," >> ${logFile}
               echo "run the 'pg-fix-collation' script to rebuild indexes with the new glibc system library.)" >> ${logFile}
@@ -468,7 +468,7 @@ in
 
               rm -f "$label_file" "$spcmap_file"
 
-              # 4. VERIFICATION LOOP: Check if snapshots exist
+              # 3. VERIFICATION LOOP: Check if snapshots exist
               echo "Verifying new snapshots..." >> ${logFile}
               ${concatMapAttrsStringSep "\n" (
                 vol: pth:
@@ -480,7 +480,7 @@ in
                 ''
               ) job.volumes}
 
-              # 5. RUN LOGICAL PSQL DUMPS
+              # 4. RUN LOGICAL PSQL DUMPS
               ${concatMapStringsSep "\n" (
                 db: "${pkgs.systemd}/bin/systemctl start postgresqlBackup-${db}.service >> ${logFile} 2>&1"
               ) dbs}
