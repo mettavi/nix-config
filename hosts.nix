@@ -125,7 +125,7 @@ in
           modules = [
             ./hosts/${hostname}/configuration.nix
             {
-              nixpkgs.hostPlatform = hostAttrs.system;
+              nixpkgs.hostPlatform.system = hostAttrs.system;
             }
           ]
           # If the host is physical, it gets the hardware scan
@@ -199,7 +199,7 @@ in
           ./hosts/${hostname}/configuration.nix
           {
             networking.hostName = hostname;
-            nixpkgs.hostPlatform = hostAttrs.system;
+            nixpkgs.hostPlatform.system = hostAttrs.system;
             nixpkgs.config.allowUnfree = true;
             nix.settings.experimental-features = [
               "nix-command"
