@@ -2,6 +2,8 @@
   config,
   lib,
   pkgs,
+  secrets_path,
+  username,
   ...
 }:
 with lib;
@@ -64,8 +66,8 @@ in
       openFirewall = cfg.openFwPort;
       port = 2283;
       redis.enable = true;
-      # eg. file containing DB_PASSWORD=<pass>, IMMICH_API_KEY=<key>
-      secretsFile = null;
+      # eg. file containing eg. OAUTH_CLIENT_SECRET=<key>, DB_PASSWORD=<pass>, IMMICH_API_KEY=<key>
+      secretsFile = config.sops.secrets."users/${username}/immich.env".path;
       # config file /run/immich/config.json
       # Setting it to null allows configuring Immich in the web interface.
       settings = {
@@ -304,6 +306,12 @@ in
             deleteDelay = 7;
           };
         };
+      };
+    };
+
+    sops.secrets = {
+      "users/${username}/immich.env" = {
+        sopsFile = "${secrets_path}/secrets/apps/immich.yaml";
       };
     };
 
