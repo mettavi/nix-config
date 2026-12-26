@@ -1012,10 +1012,10 @@
     },
     "secrets": {
       "locked": {
-        "lastModified": 1798289627,
-        "narHash": "sha256-1iuphyhOHWr9TYyboSF5AHOz1BMG0Qb8d5fgpZWba3A=",
+        "lastModified": 1798292784,
+        "narHash": "sha256-8uJLjXiXW67AkjQr7Yuc5DvBZ0fmnRt7gAtt2dMa/9U=",
         "ref": "main",
-        "rev": "9f1746e98798ce05bd293b73d9fae0426db3f243",
+        "rev": "5df331eb6590d921da1ccf855448bfa091c6ed28",
         "shallow": true,
         "type": "git",
         "url": "ssh://git@github.com/mettavi/nix-secrets.git"
