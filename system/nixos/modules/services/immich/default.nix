@@ -10,6 +10,10 @@ with lib;
 with lib.types;
 let
   cfg = config.mettavi.system.services.immich;
+  immichSecrets = {
+    sopsFile = "${secrets_path}/secrets/apps/immich.yaml";
+    owner = "${config.services.immich.user}";
+  };
 in
 {
   options.mettavi.system.services.immich = {
@@ -322,10 +326,8 @@ in
     };
 
     sops.secrets = {
-      "users/${username}/immich.env" = {
-        sopsFile = "${secrets_path}/secrets/apps/immich.yaml";
-        owner = config.services.immich.user;
-      };
+      "users/${username}/immich/oauthClientSecret.key" = immichSecrets;
+      "users/${username}/immich/smtpTransportPassword.key" = immichSecrets;
     };
 
     users.users.immich.extraGroups = [
