@@ -452,6 +452,14 @@ in
               # "mailnews.wraplength" = 80;
               # "messenger.startup.action" = 0;
               # "network.cookie.cookieBehavior" = 1;
+
+              ###### TRR settings ######
+              # this is the best setting when using a flaky mobile hotspot connection
+              "network.trr.mode" = 5; # DoH off, use system DNS (simplest, most robust)
+              # "network.trr.mode" = 2;   # try DoH first for encrypted lookups, fall back to system DNS if it fails
+              # NOTE: Avoid going back to mode 3, since that one makes a mail client stop working entirely
+              # whenever the DoH server can't be reached.
+
               # override the dove settings; do not prompt before going online on launch
               # 0 = remember previous, 1 = ask, 2 = online, 3 = offline
               "offline.startup_state" = 2;
