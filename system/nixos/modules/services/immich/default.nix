@@ -76,9 +76,8 @@ in
       # The config file is written to /run/immich/config.json.
       # NB: Setting this value to null allows configuring Immich in the web interface.
       settings = {
-        # immich has replaced pg_dumpall with pg_dump for the auto-backup,
-        # see https://github.com/immich-app/immich/pull/23978
         backup = {
+          beta = false;
           database = {
             cronExpression = "0 02 * * *";
             enabled = false;
@@ -86,7 +85,7 @@ in
           };
         };
         ffmpeg = {
-          accel = "nvenc";
+          accel = "vaapi";
           accelDecode = true;
           acceptedAudioCodecs = [
             "aac"
@@ -101,13 +100,25 @@ in
           acceptedVideoCodecs = [
             "h264"
           ];
-          bframes = "-1";
+          bframes = -1;
           cqMode = "auto";
           crf = 23;
           gopSize = 0;
           maxBitrate = "0";
           preferredHwDevice = "auto";
           preset = "fast";
+          realtime = {
+            enabled = false;
+            resolutions = [
+              480
+              720
+              1080
+            ];
+            videoCodecs = [
+              "h264"
+              "hevc"
+            ];
+          };
           refs = 0;
           targetAudioCodec = "aac";
           targetResolution = "720";
@@ -140,6 +151,22 @@ in
             size = 250;
           };
         };
+        integrityChecks = {
+          checksumFiles = {
+            cronExpression = "0 03 * * *";
+            enabled = true;
+            percentageLimit = 1;
+            timeLimit = 3600000;
+          };
+          missingFiles = {
+            cronExpression = "0 03 * * *";
+            enabled = true;
+          };
+          untrackedFiles = {
+            cronExpression = "0 03 * * *";
+            enabled = true;
+          };
+        };
         job = {
           backgroundTask = {
             concurrency = 5;
@@ -149,6 +176,9 @@ in
           };
           faceDetection = {
             concurrency = 2;
+          };
+          integrityCheck = {
+            concurrency = 1;
           };
           library = {
             concurrency = 5;
@@ -210,117 +240,126 @@ in
           duplicateDetection = {
             enabled = true;
             maxDistance = 0.01;
-            ocr = {
-              enabled = true;
-              maxResolution = 736;
-              minDetectionScore = 0.5;
-              minRecognitionScore = 0.8;
-              modelName = "PP-OCRv5_mobile";
-            };
-            urls = [
-              "http://localhost:3003"
-            ];
           };
-          map = {
-            darkStyle = "https://tiles.immich.cloud/v1/style/dark.json";
+          enabled = true;
+          facialRecognition = {
             enabled = true;
-            lightStyle = "https://tiles.immich.cloud/v1/style/light.json";
+            maxDistance = 0.5;
+            minFaces = 3;
+            minScore = 0.7;
+            modelName = "buffalo_l";
           };
-          metadata = {
-            faces = {
-              import = false;
-            };
-          };
-          newVersionCheck = {
+          ocr = {
             enabled = true;
+            maxResolution = 736;
+            minDetectionScore = 0.5;
+            minRecognitionScore = 0.8;
+            modelName = "PP-OCRv6_medium";
           };
-          nightlyTasks = {
-            clusterNewFaces = true;
-            databaseCleanup = true;
-            generateMemories = true;
-            missingThumbnails = true;
-            startTime = "00:00";
-            syncQuotaUsage = true;
+          urls = [
+            "http://localhost:3003"
+          ];
+        };
+        map = {
+          darkStyle = "https://tiles.immich.cloud/v1/style/dark.json";
+          enabled = true;
+          lightStyle = "https://tiles.immich.cloud/v1/style/light.json";
+        };
+        metadata = {
+          faces = {
+            import = false;
           };
-          notifications = {
-            smtp = {
-              enabled = false;
-              from = "";
-              replyTo = "";
-              transport = {
-                host = "";
-                ignoreCert = false;
-                password = "";
-                port = 587;
-                secure = false;
-                username = "";
-              };
-            };
-          };
-          oauth = {
-            # skip the login page and automatically start the OAuth login process
-            autoLaunch = false;
-            # automatically register a user the first time they sign in
-            autoRegister = true;
-            buttonText = "Login with Pocket ID";
-            clientId = "48b2fd91-1a53-4c24-b3d6-e7d53f19955f";
-            # load this value from the secrets immich.env file
-            # clientSecret = "";
-            # for user without storage quota claim (empty for unlimited quota)
-            defaultStorageQuota = null;
+        };
+        newVersionCheck = {
+          channel = "stable";
+          enabled = true;
+        };
+        nightlyTasks = {
+          clusterNewFaces = true;
+          databaseCleanup = true;
+          generateMemories = true;
+          missingThumbnails = true;
+          startTime = "00:00";
+          syncQuotaUsage = true;
+        };
+        notifications = {
+          smtp = {
             enabled = true;
-            # Self-discovery URL for client
-            issuerUrl = "https://id.mettavi.cloud/.well-known/openid-configuration";
-            # alternative mobile redirect URI
-            mobileOverrideEnabled = false;
-            mobileRedirectUri = "";
-            # algorithm to sign the userinfo response
-            profileSigningAlgorithm = "none";
-            # user's role
-            roleClaim = "immich_role";
-            scope = "openid email profile";
-            # algorithm used to sign the id token
-            signingAlgorithm = "RS256";
-            storageLabelClaim = "preferred_username";
-            # GiB: -1 for unlimited, 0 to block uploads, any positive value for a fixed quota
-            storageQuotaClaim = "immich_quota";
-            # wait for HTTP requests
-            timeout = 30000;
-            tokenEndpointAuthMethod = "client_secret_post";
-          };
-          passwordLogin = {
-            enabled = true;
-          };
-          reverseGeocoding = {
-            enabled = true;
-          };
-          server = {
-            externalDomain = "";
-            loginPageMessage = "";
-            publicUsers = true;
-          };
-          storageTemplate = {
-            enabled = false;
-            hashVerificationEnabled = true;
-            template = "{{y}}/{{y}}-{{MM}}-{{dd}}/{{filename}}";
-          };
-          templates = {
-            email = {
-              albumInviteTemplate = "";
-              albumUpdateTemplate = "";
-              welcomeTemplate = "";
+            from = "no-reply@mettavi.cloud";
+            replyTo = "";
+            transport = {
+              host = "9wmsrvh2zzw2.jd2m.mail-manager-smtp.amazonaws.com";
+              ignoreCert = false;
+              password._secret = config.sops.secrets."users/${username}/immich/smtpTransportPassword.key".path;
+              port = 587;
+              secure = false;
+              username = "inp-5pz2au7azoi3g5rsdza3gjzh";
             };
           };
-          theme = {
-            customCss = "";
+        };
+        oauth = {
+          accountManagementUrl = "";
+          allowInsecureRequests = false;
+          autoLaunch = true;
+          autoRegister = true;
+          buttonText = "Login with Pocket ID";
+          clientId = "48b2fd91-1a53-4c24-b3d6-e7d53f19955f";
+          clientSecret._secret = config.sops.secrets."users/${username}/immich/oauthClientSecret.key".path;
+          defaultStorageQuota = null;
+          enabled = true;
+          endSessionEndpoint = "";
+          issuerUrl = "https://id.mettavi.cloud/.well-known/openid-configuration";
+          mobileOverrideEnabled = false;
+          mobileRedirectUri = "";
+          profileSigningAlgorithm = "none";
+          prompt = "";
+          roleClaim = "immich_role";
+          scope = "openid email profile";
+          signingAlgorithm = "RS256";
+          storageLabelClaim = "preferred_username";
+          storageQuotaClaim = "immich_quota";
+          timeout = 30000;
+          tokenEndpointAuthMethod = "client_secret_post";
+        };
+        passkey = {
+          additionalDomains = [
+
+          ];
+          domain = null;
+          enabled = false;
+        };
+        passwordLogin = {
+          enabled = true;
+        };
+        reverseGeocoding = {
+          enabled = true;
+        };
+        server = {
+          externalDomain = "";
+          loginPageMessage = "";
+          publicUsers = true;
+        };
+        storageTemplate = {
+          enabled = false;
+          hashVerificationEnabled = true;
+          template = "{{y}}/{{y}}-{{MM}}-{{dd}}/{{filename}}";
+        };
+        templates = {
+          email = {
+            albumInviteTemplate = "";
+            albumUpdateTemplate = "";
+            welcomeTemplate = "";
           };
-          trash = {
-            days = 30;
-            enabled = true;
-          };
-          user = {
-            deleteDelay = 7;
-          };
+        };
+        theme = {
+          customCss = "";
+        };
+        trash = {
+          days = 30;
+          enabled = true;
+        };
+        user = {
+          deleteDelay = 7;
         };
       };
     };
