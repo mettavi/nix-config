@@ -49,7 +49,8 @@ in
         user = "immich";
       };
       environment = {
-        IMMICH_CONFIG_FILE = "/run/immich/config.json";
+        # the location inside the CONTAINER (do NOT set this value in the NixOS module)
+        # IMMICH_CONFIG_FILE = "/run/immich/config.json";
         IMMICH_LOG_LEVEL = "log"; # verbose, debug, log, warn, error
       };
       # localhost or 0.0.0.0 for unrestricted
