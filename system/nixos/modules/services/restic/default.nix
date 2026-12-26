@@ -10,6 +10,9 @@
 }:
 with lib;
 let
+  # NB: All backup jobs need to use the hostname (eg. see the host's configuration.nix)
+  backupHome = "${hostname}-${username}/restic";
+
   cfg = config.mettavi.system.services.restic;
 
   # 1. Define all your custom tools in one place
@@ -358,7 +361,7 @@ in
                   [ ]
               ) job.volumes
             );
-            repository = "${job.repo}${name}-${username}/restic";
+            repository = "${job.repo}${backupHome}";
             user = "${job.user}";
           }
         ]
@@ -500,127 +503,127 @@ in
             in
             pkgs.writeShellScriptBin "diskPrepare" # bash
               ''
-                # 1. MOUNT GUARD: Check if the path is actually a mount point
-                if ! ${pkgs.util-linux}/bin/mountpoint -q "${mountPath}"; then
-                  echo "ERROR: ${mountPath} is not a mount point. Aborting to save root partition."
-                  # Exit with 255 so systemd "ExecCondition" knows the 'preparation' failed
-                  exit 255
-                fi
+                  # 1. MOUNT GUARD: Check if the path is actually a mount point
+                  if ! ${pkgs.util-linux}/bin/mountpoint -q "${mountPath}"; then
+                    echo "ERROR: ${mountPath} is not a mount point. Aborting to save root partition."
+                    # Exit with 255 so systemd "ExecCondition" knows the 'preparation' failed
+                    exit 255
+                  fi
 
-                # 2. DISK SPACE CHECK
-                # This checks the mount point of your USB drive
-                DISK_USAGE=$(df --output=pcent "${mountPath}" | tail -1 | tr -dc '0-9')
-                echo "USB Disk Usage: $DISK_USAGE%" >> ${logFile}
+                  # 2. DISK SPACE CHECK
+                  # This checks the mount point of your USB drive
+                  DISK_USAGE=$(df --output=pcent "${mountPath}" | tail -1 | tr -dc '0-9')
+                  echo "USB Disk Usage: $DISK_USAGE%" >> ${logFile}
 
-                if [ "$DISK_USAGE" -gt ${toString threshold} ]; then
-                  echo "WARNING: USB Disk is $DISK_USAGE% full!" >> ${logFile}
-                  /run/wrappers/bin/sudo -u ${username} env $WAYLAND_ENV \
-                    ${pkgs.zenity}/bin/zenity --warning --title="Disk Space Warning" \
-                    --text="USB Drive is $DISK_USAGE% full. Backup may fail." --timeout=10 &
-                fi
+                  if [ "$DISK_USAGE" -gt ${toString threshold} ]; then
+                    echo "WARNING: USB Disk is $DISK_USAGE% full!" >> ${logFile}
+                    /run/wrappers/bin/sudo -u ${username} env $WAYLAND_ENV \
+                      ${pkgs.zenity}/bin/zenity --warning --title="Disk Space Warning" \
+                      --text="USB Drive is $DISK_USAGE% full. Backup may fail." --timeout=10 &
+                  fi
 
-                # 3. Identify the user's environment
-                # We need to tell Zenity WHERE to show up.
-                USER_ID=$(id -u ${username})
+                  # 3. Identify the user's environment
+                  # We need to tell Zenity WHERE to show up.
+                  USER_ID=$(id -u ${username})
 
-                # 4. AUTO-DETECT WAYLAND SOCKET
-                # This finds wayland-0, wayland-1, etc., dynamically
-                WAYLAND_SOCKET=$(ls /run/user/$USER_ID/wayland-* | head -n 1 | xargs basename)
+                  # 4. AUTO-DETECT WAYLAND SOCKET
+                  # This finds wayland-0, wayland-1, etc., dynamically
+                  WAYLAND_SOCKET=$(ls /run/user/$USER_ID/wayland-* | head -n 1 | xargs basename)
 
-                # We define the Wayland environment once to keep things clean
-                # Note: wayland-0 is the default for the first logged-in user
-                # We add DBUS_SESSION_BUS_ADDRESS explicitly to fix the "Transport" error
-                WAYLAND_ENV="WAYLAND_DISPLAY=$WAYLAND_SOCKET XDG_RUNTIME_DIR=/run/user/$USER_ID XDG_CURRENT_DESKTOP=GNOME GDK_BACKEND=wayland XDG_SESSION_TYPE=wayland DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$USER_ID/bus"
+                  # We define the Wayland environment once to keep things clean
+                  # Note: wayland-0 is the default for the first logged-in user
+                  # We add DBUS_SESSION_BUS_ADDRESS explicitly to fix the "Transport" error
+                  WAYLAND_ENV="WAYLAND_DISPLAY=$WAYLAND_SOCKET XDG_RUNTIME_DIR=/run/user/$USER_ID XDG_CURRENT_DESKTOP=GNOME GDK_BACKEND=wayland XDG_SESSION_TYPE=wayland DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$USER_ID/bus"
 
-                # 5. Run Zenity as the user and capture the exit code
-                # --question: creates a Yes/No dialog
-                # --timeout: automatically continues after 30 seconds
-                # NB: USE THE SUDO WRAPPER ON NIXOS, because "sudo needs setuid to work, 
-                # but the package itself in nixpkgs can’t have it"
-                if /run/wrappers/bin/sudo -u ${username} env $WAYLAND_ENV \
-                  ${pkgs.zenity}/bin/zenity --question --title="Backup: ${name}" \
-                  --text="USB Disk '${job.vol_label}' detected. Start backup?" --timeout=30; then
-                    ZEN_EXIT=$?
-                  else
-                    ZEN_EXIT=$?
-                fi  
-
-                # 6. Evaluate the Exit Code
-                # 0 = Yes, 5 = Timeout. We proceed for both.
-                if [ "$ZEN_EXIT" -eq 0 ] || [ "$ZEN_EXIT" -eq 5 ]; then
-                  if [ "$ZEN_EXIT" -eq 5 ]; then
-                    echo "Zenity timed out. Proceeding with backup by default..."
+                  # 5. Run Zenity as the user and capture the exit code
+                  # --question: creates a Yes/No dialog
+                  # --timeout: automatically continues after 30 seconds
+                  # NB: USE THE SUDO WRAPPER ON NIXOS, because "sudo needs setuid to work, 
+                  # but the package itself in nixpkgs can’t have it"
+                  if /run/wrappers/bin/sudo -u ${username} env $WAYLAND_ENV \
+                    ${pkgs.zenity}/bin/zenity --question --title="Backup: ${name}" \
+                    --text="USB Disk '${job.vol_label}' detected. Start backup?" --timeout=30; then
+                      ZEN_EXIT=$?
                     else
-                      echo "User clicked YES. Starting backup..."
-                  fi
+                      ZEN_EXIT=$?
+                  fi  
 
-                # 7. BACKUP AND ENCRYPT LUKS HEADERS
-                # code adapted from https://oneuptime.com/blog/post/2026-03-04-backup-restore-luks-headers-rhel-9/view
-                LUKS_DIR="/var/backup/luks"
-                DATE=$(date +%Y%m%d)
-                RETENTION_DAYS=90
-                mkdir -p "$LUKS_DIR"
+                  # 6. Evaluate the Exit Code
+                  # 0 = Yes, 5 = Timeout. We proceed for both.
+                  if [ "$ZEN_EXIT" -eq 0 ] || [ "$ZEN_EXIT" -eq 5 ]; then
+                    if [ "$ZEN_EXIT" -eq 5 ]; then
+                      echo "Zenity timed out. Proceeding with backup by default..."
+                      else
+                        echo "User clicked YES. Starting backup..."
+                    fi
 
-                # Back up headers for all LUKS devices
-                for dev in $(blkid -t TYPE=crypto_LUKS -o device 2>/dev/null); do
-                  SAFE_NAME=$(echo "$dev" | tr '/' '_')
-                  HEADER_FILE="''${LUKS_DIR}/luks-header''${SAFE_NAME}-''${DATE}.img.enc"
-                  INFO_FILE="''${LUKS_DIR}/luks-info''${SAFE_NAME}-''${DATE}.txt"
+                  # 7. BACKUP AND ENCRYPT LUKS HEADERS
+                  # code adapted from https://oneuptime.com/blog/post/2026-03-04-backup-restore-luks-headers-rhel-9/view
+                  LUKS_DIR="/var/backup/luks"
+                  DATE=$(date +%Y%m%d)
+                  RETENTION_DAYS=90
+                  mkdir -p "$LUKS_DIR"
 
-                  echo "Backing up and encrypting header for $dev..."
+                  # Back up headers for all LUKS devices
+                  for dev in $(blkid -t TYPE=crypto_LUKS -o device 2>/dev/null); do
+                    SAFE_NAME=$(echo "$dev" | tr '/' '_')
+                    HEADER_FILE="''${LUKS_DIR}/luks-header''${SAFE_NAME}-''${DATE}.img.enc"
+                    INFO_FILE="''${LUKS_DIR}/luks-info''${SAFE_NAME}-''${DATE}.txt"
 
-                  # backup and encrypt the luks headers using openssl
-                  cryptsetup luksHeaderBackup "$dev" --header-backup-file - | openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -pass file:${
-                    config.sops.secrets."users/${username}/t7-ssl-encpass".path
-                  } -out "$HEADER_FILE"
+                    echo "Backing up and encrypting header for $dev..."
 
-                  if [ $? -eq 0 ]; then
-                    logger -t luks-backup "Backed up   LUKS header for $dev"
-                  else
-                    logger -t luks-backup -p err "Fa  iled to back up LUKS header for $dev"
-                  fi
+                    # backup and encrypt the luks headers using openssl
+                    cryptsetup luksHeaderBackup "$dev" --header-backup-file - | openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -pass file:${
+                      config.sops.secrets."users/${username}/t7-ssl-encpass".path
+                    } -out "$HEADER_FILE"
 
-                  # Save device information
-                  {
-                    echo "LUKS Header Backup Informa  tion"
-                    echo "==========================  ===="
-                    echo "Date: $(date)"
-                    echo "Device: $dev"
-                    echo "Hostname: $(hostname)"
-                    echo ""
-                    echo "--- blkid output ---"
-                    blkid "$dev"
-                    echo ""
-                    echo "--- LUKS Dump ---"
-                    cryptsetup luksDump "$dev"
-                    echo ""
-                    echo "--- lsblk output ---"
-                    lsblk "$dev"
-                  } > "$INFO_FILE"
+                    if [ $? -eq 0 ]; then
+                      logger -t luks-backup "Backed up   LUKS header for $dev"
+                    else
+                      logger -t luks-backup -p err "Fa  iled to back up LUKS header for $dev"
+                    fi
 
-                  echo "  Header: $HEADER_FILE"
-                  echo "  Info:   $INFO_FILE"
+                    # Save device information
+                    {
+                      echo "LUKS Header Backup Informa  tion"
+                      echo "==========================  ===="
+                      echo "Date: $(date)"
+                      echo "Device: $dev"
+                      echo "Hostname: $(hostname)"
+                      echo ""
+                      echo "--- blkid output ---"
+                      blkid "$dev"
+                      echo ""
+                      echo "--- LUKS Dump ---"
+                      cryptsetup luksDump "$dev"
+                      echo ""
+                      echo "--- lsblk output ---"
+                      lsblk "$dev"
+                    } > "$INFO_FILE"
 
-                done
+                    echo "  Header: $HEADER_FILE"
+                    echo "  Info:   $INFO_FILE"
 
-                echo ""
-                echo "All LUKS headers backed up to $LUKS_DIR"
+                  done
 
-                # Clean up old luks header backups
-                find "$LUKS_DIR" -name "luks-header*.img.enc" -mtime +''${RETENTION_DAYS} -delete
+                  echo ""
+                  echo "All LUKS headers backed up to $LUKS_DIR"
 
-                END_TIME=$(date +%s)
-                DURATION=$((END_TIME - START_TIME))
-                echo "Backup Prep Finished Successfully in $DURATION seconds." >> ${logFile}
+                  # Clean up old luks header backups
+                  find "$LUKS_DIR" -name "luks-header*.img.enc" -mtime +''${RETENTION_DAYS} -delete
 
-                ${backupPrep}
-              else
-                # If exit code is 1 (User clicked NO) or anything else (ESC/Closed window), exit with status 1
-                # inside a systemd "ExecCondition" (see below) so the service doesn't "fail," it just skips.
-                echo "User explicitly cancelled (Exit Code: $ZEN_EXIT). Skipping backup."
-                exit 1
-              fi
-            '';
+                  END_TIME=$(date +%s)
+                  DURATION=$((END_TIME - START_TIME))
+                  echo "Backup Prep Finished Successfully in $DURATION seconds." >> ${logFile}
+
+                  ${backupPrep}
+                else
+                  # If exit code is 1 (User clicked NO) or anything else (ESC/Closed window), exit with status 1
+                  # inside a systemd "ExecCondition" (see below) so the service doesn't "fail," it just skips.
+                  echo "User explicitly cancelled (Exit Code: $ZEN_EXIT). Skipping backup."
+                  exit 1
+                fi
+              '';
           # Logic for Cloud/Other jobs (No popup, just snapshots)
           cloudPrepare =
             pkgs.writeShellScriptBin "cloudPrepare" # bash
@@ -766,7 +769,7 @@ in
           description = "Sync backups to the cloud with rclone";
           serviceConfig = {
             # Only run if the repo config is actually reachable
-            ExecCondition = "${pkgs.coreutils}/bin/test -f ${job.repo}/${name}/restic/config";
+            ExecCondition = "${pkgs.coreutils}/bin/test -f ${job.repo}/${backupHome}/config";
             ExecStopPost =
               pkgs.writeShellScript "notify-rclone-skipped" # bash
                 ''
@@ -775,7 +778,7 @@ in
                     ${mkNotify {
                       runAsUser = username; # This triggers the sudo wrapper
                       title = "Backup Skipped";
-                      msg = "USB Drive not found at ${job.repo}. Sync cancelled.";
+                      msg = "USB Drive or backup repo not found at ${job.repo}. Sync cancelled.";
                       icon = "drive-harddisk";
                       urgency = "critical";
                       timeout = 0; # Stays on screen until clicked
@@ -800,7 +803,7 @@ in
                 --log-level INFO --log-file=$LOGFILE \
                 --b2-hard-delete --checkers 50 --transfers 50 \
                 --stats 2m --order-by size,mixed,75 --max-backlog 10000 --progress --retries 1 --fast-list \
-                sync "${job.repo}/${name}-${username}/restic" b2:${hostname}-g14/restic/
+                sync "${job.repo}/${backupHome}" b2:${hostname}-g14/restic/
             '';
         }
       ) diskJobs)
