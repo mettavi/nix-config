@@ -71,10 +71,10 @@ in
       openFirewall = cfg.openFwPort;
       port = 2283;
       redis.enable = true;
-      # eg. file containing eg. OAUTH_CLIENT_SECRET=<key>, DB_PASSWORD=<pass>, IMMICH_API_KEY=<key>
-      secretsFile = config.sops.secrets."users/${username}/immich.env".path;
-      # config file /run/immich/config.json
-      # Setting it to null allows configuring Immich in the web interface.
+      # eg. file containing eg. DB_PASSWORD=<pass>, IMMICH_API_KEY=<key>
+      # secretsFile = config.sops.secrets."users/${username}/immich.env".path;
+      # The config file is written to /run/immich/config.json.
+      # NB: Setting this value to null allows configuring Immich in the web interface.
       settings = {
         # immich has replaced pg_dumpall with pg_dump for the auto-backup,
         # see https://github.com/immich-app/immich/pull/23978
