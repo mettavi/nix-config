@@ -47,7 +47,8 @@ in
             ssl = true;
             auth = {
               sso-enabled = true;
-              sso-users = [ inputs.secrets.email.personal ];
+              # NB: the admin user is added automatically
+              # sso-users = [ ];
             };
             rules = [
               {
@@ -99,7 +100,8 @@ in
             ssl = true;
             auth = {
               sso-enabled = true;
-              sso-users = [ inputs.secrets.email.personal ];
+              # NB: the admin user is added automatically
+              # sso-users = [ ];
             };
             targets = [
               {
@@ -155,7 +157,8 @@ in
             # the admin role is not valid here
             roles = [ "Member" ];
             machines = [ "similar-ichthyophis-mindanaoensis" ]; # Oona machine
-            users = [ inputs.secrets.email.personal ];
+            # NB: the admin user is added automatically
+            # users = [ ];
           };
           syncthing-sync = {
             enabled = true;
@@ -170,7 +173,8 @@ in
             udp-ports = "22000";
             # AUTHENTICATION
             machines = [ "similar-ichthyophis-mindanaoensis" ]; # Oona machine
-            users = [ inputs.secrets.email.personal ];
+            # NB: the admin user is added automatically
+            # users = [ ];
           };
           vaultwarden = {
             enabled = true;
@@ -178,13 +182,15 @@ in
             destination = "127.0.0.1";
             destination-port = 8222;
             full-domain = "vault.${baseDomain}";
-            # Oona machine
-            machines = [ "similar-ichthyophis-mindanaoensis" ];
             mode = "http";
             scheme = "http";
             sites = [ "${siteId}" ];
             ssl = true;
-            users = [ inputs.secrets.email.personal ];
+            # AUTHENTICATION
+            # Oona machine
+            machines = [ "similar-ichthyophis-mindanaoensis" ];
+            # NB: the admin user is added automatically
+            # users = [ ];
           };
           webdav = {
             enabled = true;
@@ -192,16 +198,18 @@ in
             destination = "127.0.0.1";
             destination-port = 6065;
             full-domain = "webdav.${baseDomain}";
-            # Oona machine
-            machines = [ "similar-ichthyophis-mindanaoensis" ];
             mode = "http";
             # roles = [ "Member" ]; # Optional: use roles instead of or alongside users
             scheme = "http";
             sites = [ "${siteId}" ];
             # Serves the private domain over TLS (requires a domain configured in Pangolin)
             ssl = true;
+            # AUTHENTICATION
+            # Oona machine
+            machines = [ "similar-ichthyophis-mindanaoensis" ];
             # Grant access to your Pangolin user(s) or role(s)
-            users = [ inputs.secrets.email.personal ];
+            # NB: the admin user is added automatically
+            # users = [ ];
           };
         };
         sites = {
