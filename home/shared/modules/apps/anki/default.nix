@@ -17,6 +17,11 @@ let
     catppuccin-mocha = "${bundledThemes}/(dark) Catppuccin Mocha.json";
     nord = "${bundledThemes}/Nord.json";
   };
+  posDropdown = pkgs.anki-utils.buildAnkiAddon {
+    pname = "pos-dropdown";
+    version = "0.1.0";
+    src = ./pos-dropdown;
+  };
 in
 {
   options.mettavi.apps.anki = {
@@ -48,14 +53,13 @@ in
             "Table content" = "Selectable";
           };
         })
+        posDropdown
       ]
-      ++
-        optional (cfg.theme != null)
-          (
-            pkgs.ankiAddons.recolor.withConfig {
-              config = builtins.fromJSON (builtins.readFile recolorThemes.${cfg.theme});
-            }
-          );
+      ++ optional (cfg.theme != null) (
+        pkgs.ankiAddons.recolor.withConfig {
+          config = builtins.fromJSON (builtins.readFile recolorThemes.${cfg.theme});
+        }
+      );
       answerKeys = [
         {
           ease = 1; # By default, 1 = Again, 2 = Hard, 3 = Good, and 4 = Easy
