@@ -27,6 +27,20 @@ in
       };
     };
 
+    # 1. Enable Solaar (The open source driver for Logitech devices) and its background service
+    programs.solaar = {
+      enable = true;
+      # Enable the systemd service for each user
+      userService = {
+        enable = true;
+        extraArgs = [ "--restart-on-wake-up" ];
+        window = "hide";
+      };
+    };
+
+    # 2. Tell the system tray daemon to actively listen to Solaar's hardware events
+    services.udev.packages = [ pkgs.solaar ];
+
     home-manager.users.${username} =
       { config, nixosConfig, ... }:
       let
