@@ -27,6 +27,24 @@ in
       };
     };
 
+    # Temporary workaround for hid-parser failing to build with flit-core 4.2.0
+    # (breaks solaar and logitech-udev-rules).
+    # TODO: Remove once https://github.com/NixOS/nixpkgs/issues/607147 (PR #607160) reaches nixos-unstable.
+    nixpkgs.overlays = [
+      (_final: prev: {
+        solaar = prev.solaar.override {
+          python3Packages = prev.python3Packages // {
+            hid-parser = prev.python3Packages.hid-parser.overridePythonAttrs (old: {
+              postPatch = (old.postPatch or "") + ''
+                substituteInPlace pyproject.toml \
+                  --replace-fail "'flit_core >=3.2,<4'" "'flit_core'"
+              '';
+            });
+          };
+        };
+      })
+    ];
+
     # 1. Enable Solaar (The open source driver for Logitech devices) and its background service
     programs.solaar = {
       enable = true;
