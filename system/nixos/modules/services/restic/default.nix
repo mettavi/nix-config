@@ -10,10 +10,16 @@
 }:
 with lib;
 let
-  # NB: All backup jobs need to use the hostname (eg. see the host's configuration.nix)
-  backupHome = "${hostname}-${username}/restic";
 
   cfg = config.mettavi.system.services.restic;
+
+  # NB: All backup jobs need to use the hostname (eg. see the host's configuration.nix)
+  backupHome = "${hostname}-${username}/restic";
+  # Filter only the backup jobs where 'enable = true'
+  enabledJobs = filterAttrs (name: job: job.enable) cfg.jobs;
+  # Filter enabled jobs that backup to a removable disk
+  diskJobs = filterAttrs (name: job: job.enable && job.vol_label != "") cfg.jobs;
+  notifyEnabled = cfg.desktopNotifications || cfg.ntfy.enable;
 
   # 1. Define all your custom tools in one place
   scriptDefinitions = {
