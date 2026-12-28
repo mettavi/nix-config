@@ -211,7 +211,7 @@ let
   enabledJobs = filterAttrs (name: job: job.enable) cfg.jobs;
 
   # Filter jobs that backup to a removable disk
-  diskJobs = filterAttrs (name: job: job.vol_label != "") cfg.jobs;
+  diskJobs = filterAttrs (name: job: job.enable && job.vol_label != "") cfg.jobs;
 
 in
 {
@@ -383,6 +383,7 @@ in
         let
           isDiskJob = (job.vol_label != "");
           logFile = "/var/log/restic-pg-prep.log";
+          notifyEnabled = cfg.desktopNotifications || cfg.ntfy.enable;
 
           backupPrep =
             let
@@ -605,7 +606,6 @@ in
                         echo "  Info:   $INFO_FILE"
 
                       echo "All LUKS headers backed up to $LUKS_DIR"
-                notifyEnabled = cfg.desktopNotifications || cfg.ntfy.enable;
 
                       # Clean up old luks header backups
                       find "$LUKS_DIR" -name "luks-header*.img.enc" -mtime +''${RETENTION_DAYS} -delete
