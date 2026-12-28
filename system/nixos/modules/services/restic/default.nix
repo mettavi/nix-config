@@ -644,9 +644,9 @@ in
                     } -out "$HEADER_FILE"
 
                     if [ $? -eq 0 ]; then
-                      logger -t luks-backup "Backed up   LUKS header for $dev"
+                      logger -t luks-backup "Backed up LUKS header for $dev"
                     else
-                      logger -t luks-backup -p err "Fa  iled to back up LUKS header for $dev"
+                      logger -t luks-backup -p err "Failed to back up LUKS header for $dev"
                     fi
 
                     # Save device information

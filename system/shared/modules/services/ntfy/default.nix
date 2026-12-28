@@ -1,0 +1,55 @@
+# system/nixos/modules/services/ntfy/default.nix
+{
+  config,
+  inputs,
+  lib,
+  secrets_path,
+  username,
+  ...
+}:
+with lib;
+let
+  cfg = config.mettavi.system.services.ntfy;
+in
+{
+  options.mettavi.system.services.ntfy = {
+    enable = mkOption {
+      type = types.bool;
+      default = false;
+      description = "Enable self-hosted ntfy push notification server";
+    };
+    baseUrl = mkOption {
+      type = types.str;
+      default = "https://ntfy.${inputs.secrets.domain.primary}";
+      description = "Public base URL for ntfy (fronted by Pangolin)";
+    };
+    port = mkOption {
+      type = types.port;
+      default = 2586;
+      description = "Local listening port for ntfy-sh";
+    };
+  };
+
+  config = mkIf cfg.enable {
+    services.ntfy-sh = {
+      enable = true;
+      settings = {
+        base-url = cfg.baseUrl;
+        listen-http = "127.0.0.1:${toString cfg.port}";
+        behind-proxy = true;
+        auth-file = "/var/lib/ntfy-sh/user.db";
+        auth-default-access = "deny-all";
+        cache-file = "/var/lib/ntfy-sh/cache.db";
+        cache-duration = "72h";
+        attachment-cache-dir = "/var/lib/ntfy-sh/attachments";
+      };
+    };
+
+    # Store your ntfy publish token in sops-nix so systemd units can authenticate
+    sops.secrets."users/${username}/ntfy-token.key" = {
+      sopsFile = "${secrets_path}/secrets/apps/ntfy.yaml";
+      owner = "root";
+      mode = "0400";
+    };
+  };
+}
