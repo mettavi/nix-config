@@ -213,12 +213,6 @@ let
     timerConfig = mkDefault null;
   };
 
-  # Filter only the backup jobs where 'enable = true'
-  enabledJobs = filterAttrs (name: job: job.enable) cfg.jobs;
-
-  # Filter jobs that backup to a removable disk
-  diskJobs = filterAttrs (name: job: job.enable && job.vol_label != "") cfg.jobs;
-
 in
 {
   options.mettavi.system.services.restic = {
