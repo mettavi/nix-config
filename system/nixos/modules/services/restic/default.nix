@@ -229,6 +229,7 @@ in
     jobs = mkOption {
       type =
         with lib.types;
+        # NB: the job attribute name must be the hostname (set in the host's configuration.nix)
         attrsOf (submodule {
           options = {
             enable = mkOption {
