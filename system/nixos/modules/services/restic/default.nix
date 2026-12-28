@@ -384,7 +384,6 @@ in
         let
           isDiskJob = (job.vol_label != "");
           logFile = "/var/log/restic-pg-prep.log";
-          notifyEnabled = cfg.desktopNotifications || cfg.ntfy.enable;
 
           backupPrep =
             let
@@ -397,7 +396,6 @@ in
             ''
               echo "--- Backup Prep Started $(date) ---" > ${logFile}
               START_TIME=$(date +%s)
-
 
               # CLEANUP: Delete stale snapshots before starting
               echo "Cleaning up old snapshots..." >> ${logFile}
