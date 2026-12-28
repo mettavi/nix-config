@@ -651,8 +651,8 @@ in
 
                     # Save device information
                     {
-                      echo "LUKS Header Backup Informa  tion"
-                      echo "==========================  ===="
+                      echo "LUKS Header Backup Information"
+                      echo "=============================="
                       echo "Date: $(date)"
                       echo "Device: $dev"
                       echo "Hostname: $(hostname)"
