@@ -9,7 +9,7 @@
 }:
 
 let
-  cfg = config.mettavi.system.services.bookOrbit;
+  cfg = config.mettavi.system.services.bookorbit;
   inherit (lib)
     mkEnableOption
     mkForce
@@ -89,7 +89,7 @@ let
       '';
 in
 {
-  options.mettavi.system.services.bookOrbit = {
+  options.mettavi.system.services.bookorbit = {
     enable = mkEnableOption "Install and set up the BookOrbit self-hosted library platform";
     appUrl = mkOption {
       type = str;
