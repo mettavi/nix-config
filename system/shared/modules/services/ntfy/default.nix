@@ -34,6 +34,16 @@ in
       default = 2586;
       description = "Local listening port for ntfy-sh";
     };
+    alertsTopic = mkOption {
+      type = types.str;
+      default = "alerts";
+      description = "ntfy topic name for systemd service failure alerts";
+    };
+    onFailureUnits = mkOption {
+      type = types.listOf types.str;
+      default = [ ];
+      description = "List of systemd service names (without .service suffix) to attach notify-failure@ to";
+    };
   };
 
   config = mkIf cfg.enable {
