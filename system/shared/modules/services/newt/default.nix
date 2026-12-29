@@ -39,7 +39,7 @@ in
       # NB: These do not require the integration API to be enabled
       blueprint = {
         public-resources = {
-          bookorbit = {
+          bookorbit = mkIf config.mettavi.system.services.bookorbit.enable {
             name = "BookOrbit";
             enabled = true;
             full-domain = "books.${baseDomain}";
@@ -92,7 +92,7 @@ in
               }
             ];
           };
-          immich = {
+          immich = mkIf config.mettavi.system.services.immich.enable {
             name = "Immich";
             enabled = true;
             full-domain = "photos.${baseDomain}";
