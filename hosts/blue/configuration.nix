@@ -86,6 +86,7 @@
         };
         immich.enable = true;
         newt.enable = true;
+        ntfy.enable = true;
         postgresql.enable = true;
         syncthing.enable = true;
         vaultwarden.enable = true;
