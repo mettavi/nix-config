@@ -50,6 +50,7 @@ in
     services.ntfy-sh = {
       enable = true;
       environmentFile = config.sops.secrets."users/${username}/ntfy-${hostname}.env".path;
+      # writes to /etc/ntfy/server.yml
       settings = {
         base-url = cfg.baseUrl;
         listen-http = "127.0.0.1:${toString cfg.port}";
