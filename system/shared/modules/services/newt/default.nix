@@ -129,6 +129,41 @@ in
               }
             ];
           };
+          ntfy = mkIf config.mettavi.system.services.ntfy.enable {
+            name = "Ntfy";
+            enabled = true;
+            full-domain = "ntfy.${baseDomain}";
+            mode = "http";
+            ssl = true;
+            auth = {
+              sso-enabled = false;
+            };
+            targets = [
+              {
+                enabled = true;
+                site = "${siteId}";
+                hostname = "127.0.0.1";
+                method = "http";
+                port = 2586;
+                priority = 100;
+                healthcheck = {
+                  enabled = true;
+                  hostname = "127.0.0.1";
+                  port = 2283;
+                  path = "/";
+                  scheme = "http";
+                  mode = "http";
+                  interval = 5;
+                  unhealthy-interval = 30;
+                  timeout = 5;
+                  follow-redirects = true;
+                  method = "GET";
+                  healthy-threshold = 1;
+                  unhealthy-threshold = 1;
+                };
+              }
+            ];
+          };
           # example = {
           #   name = "Vaultwarden";
           #   mode = "http";
