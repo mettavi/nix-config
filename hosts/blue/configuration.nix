@@ -79,7 +79,7 @@
         };
       };
       services = {
-        bookOrbit = {
+        bookorbit = {
           enable = true;
           appUrl = "https://books.${inputs.secrets.domain.primary}";
         };
