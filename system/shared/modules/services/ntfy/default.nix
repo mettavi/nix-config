@@ -1,6 +1,7 @@
 # system/nixos/modules/services/ntfy/default.nix
 {
   config,
+  hostname,
   inputs,
   lib,
   secrets_path,
@@ -10,6 +11,11 @@
 with lib;
 let
   cfg = config.mettavi.system.services.ntfy;
+  ntfySecrets = {
+    mode = "0440";
+    owner = "root";
+    sopsFile = "${secrets_path}/secrets/apps/ntfy.yaml";
+  };
 in
 {
   options.mettavi.system.services.ntfy = {
@@ -33,6 +39,7 @@ in
   config = mkIf cfg.enable {
     services.ntfy-sh = {
       enable = true;
+      environmentFile = config.sops.secrets."users/${username}/ntfy-${hostname}.env".path;
       settings = {
         base-url = cfg.baseUrl;
         listen-http = "127.0.0.1:${toString cfg.port}";
@@ -46,10 +53,9 @@ in
     };
 
     # Store your ntfy publish token in sops-nix so systemd units can authenticate
-    sops.secrets."users/${username}/ntfy-token.key" = {
-      sopsFile = "${secrets_path}/secrets/apps/ntfy.yaml";
-      owner = "root";
-      mode = "0400";
+    sops.secrets = {
+      "users/${username}/ntfy-${hostname}-token.key" = ntfySecrets;
+      "users/${username}/ntfy-${hostname}.env" = ntfySecrets;
     };
   };
 }
