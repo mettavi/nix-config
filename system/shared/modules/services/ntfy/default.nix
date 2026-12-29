@@ -53,6 +53,7 @@ in
       # writes to /etc/ntfy/server.yml
       settings = {
         base-url = cfg.baseUrl;
+        keepalive-interval = "45s";
         listen-http = "127.0.0.1:${toString cfg.port}";
         behind-proxy = true;
         auth-file = "/var/lib/ntfy-sh/user.db";
