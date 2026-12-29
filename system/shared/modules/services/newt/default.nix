@@ -43,7 +43,7 @@ in
             name = "BookOrbit";
             enabled = true;
             full-domain = "books.${baseDomain}";
-            protocol = "http";
+            mode = "http";
             ssl = true;
             auth = {
               sso-enabled = true;
@@ -96,7 +96,7 @@ in
             name = "Immich";
             enabled = true;
             full-domain = "photos.${baseDomain}";
-            protocol = "http";
+            mode = "http";
             ssl = true;
             auth = {
               sso-enabled = true;
