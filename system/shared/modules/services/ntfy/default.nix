@@ -4,6 +4,7 @@
   hostname,
   inputs,
   lib,
+  pkgs,
   secrets_path,
   username,
   ...
@@ -69,5 +70,41 @@ in
       "users/${username}/ntfy-${hostname}-token.key" = ntfySecrets;
       "users/${username}/ntfy-${hostname}.env" = ntfySecrets;
     };
+
+    systemd.services = mkMerge [
+      {
+        "notify-failure@" = {
+          description = "Send ntfy failure alert for %i";
+          path = with pkgs; [
+            coreutils
+            curl
+            systemd
+          ];
+          serviceConfig = {
+            Type = "oneshot";
+            User = "root";
+          };
+          scriptArgs = "%i";
+          script = ''
+            UNIT="$1"
+            TOKEN=$(tr -d '\n' < ${config.sops.secrets."users/${username}/ntfy-${hostname}-token.key".path})
+            LOGS=$(journalctl -u "$UNIT" -n 25 --no-pager -o cat | sed 's/\x1b\[[0-9;]*m//g')
+
+            ${pkgs.curl}/bin/curl -fsS \
+              -H "Authorization: Bearer $TOKEN" \
+              -H "Title: Service Failed on ${hostname}: $UNIT" \
+              -H "Priority: high" \
+              -H "Tags: rotating_light,warning" \
+              -d "$LOGS" \
+              "http://127.0.0.1:${toString cfg.port}/${cfg.alertsTopic}"
+          '';
+        };
+      }
+
+      # Automatically attach OnFailure = [ "notify-failure@%n.service" ] to every listed unit
+      (genAttrs cfg.onFailureUnits (_: {
+        unitConfig.OnFailure = [ "notify-failure@%n.service" ];
+      }))
+    ];
   };
 }
