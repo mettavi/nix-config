@@ -88,7 +88,9 @@ let
       msg,
       urgency ? "normal",
       icon ? "info",
+      priority ? "default",
       runAsUser ? null,
+      tags ? "",
       action ? null, # e.g., "view_log=View Log"
       timeout ? null,
     }:
@@ -98,12 +100,28 @@ let
 
       # Construct optional flags
       actionFlag = if action != null then "--action='${action}'" else "";
+      authHeader =
+        if cfg.ntfy.tokenFile != null then
+          ''-H "Authorization: Bearer $(tr -d '\n' < ${cfg.ntfy.tokenFile})"''
+        else
+          "";
       timeoutFlag = if timeout != null then "-t ${toString timeout}" else "";
 
       # We use double quotes for the title so Bash can expand the $(date) subshell
       notifyCmd = "${pkgs.libnotify}/bin/notify-send ${actionFlag} ${timeoutFlag} --urgency=${urgency} --icon=${icon} --app-name='Restic' \"${title} [${timestamp}]\" '${msg}'";
     in
-    if runAsUser == null then
+    if cfg.ntfy.enable then
+      # bash
+      ''
+        ${pkgs.curl}/bin/curl -fsS \
+          ${authHeader} \
+          -H "Title: ${title} (${hostname})" \
+          -H "Priority: ${priority}" \
+          -H "Tags: ${tags}" \
+          -d "${msg}" \
+          "${cfg.ntfy.url}/${cfg.ntfy.topic}"
+      ''
+    else if runAsUser == null then
       # Version for services already running as the user (e.g., rclone)
       # bash
       ''
@@ -286,6 +304,32 @@ in
             };
           };
         });
+    };
+    ntfy = {
+      enable = mkOption {
+        type = types.bool;
+        default = config.mettavi.system.services.ntfy.enable or false;
+        description = "Send backup job summaries and failure alerts to ntfy";
+      };
+      url = mkOption {
+        type = types.str;
+        default = "http://127.0.0.1:2586";
+        description = "ntfy server URL (local port on the same host, or HTTPS URL)";
+      };
+      topic = mkOption {
+        type = types.str;
+        default = "backups";
+        description = "ntfy topic name for backup notifications";
+      };
+      tokenFile = mkOption {
+        type = types.nullOr types.path;
+        default =
+          if config.mettavi.system.services.ntfy.enable then
+            config.sops.secrets."users/${username}/ntfy-${hostname}-token.key".path
+          else
+            null;
+        description = "Path to file containing the ntfy bearer token (tk_...)";
+      };
     };
   };
 
@@ -636,11 +680,10 @@ in
               if isDiskJob then "${diskPrepare}/bin/diskPrepare" else "${cloudPrepare}/bin/cloudPrepare";
           };
           # Universal notification triggers
-          onSuccess = [
+          onSuccess = (optional notifyEnabled "notify-backup-success-${name}.service") ++ [
             "restic-check-${name}.service"
-          ]
-          ++ (optional cfg.desktopNotifications "notify-backup-success-${name}.service");
-          onFailure = optional cfg.desktopNotifications "notify-backup-failed-${name}.service";
+          ];
+          onFailure = optional notifyEnabled "notify-backup-failed-${name}.service";
           path = with pkgs; [
             coreutils
             cryptsetup
@@ -664,20 +707,31 @@ in
       ) diskJobs)
 
       # LAYER 3: The Success Notification Service definition
-      (mkIf cfg.desktopNotifications (
+      (mkIf notifyEnabled (
         mapAttrs' (
           name: job:
           nameValuePair "notify-backup-success-${name}" {
             enable = true;
             description = "Notify on successful backup";
+            path = with pkgs; [
+              curl
+              coreutils
+              systemd
+            ];
             serviceConfig = {
               Type = "oneshot";
-              User = "${username}";
+              User = if cfg.ntfy.enable then "root" else "${username}";
             };
             script = mkNotify {
               runAsUser = username; # This triggers the sudo wrapper
-              title = "Restic Backup";
-              msg = "Job '${name}' finished successfully. You can unplug the drive.";
+              title = "Restic Backup Succeeded: ${name}";
+              msg =
+                if cfg.ntfy.enable then
+                  "\$(journalctl -u restic-backups-${name}.service -n 25 --no-pager -o cat)"
+                else
+                  "Job '${name}' finished successfully. You can unplug the drive.";
+              priority = "default";
+              tags = "white_check_mark,floppy_disk";
             };
           }
         ) enabledJobs
@@ -685,24 +739,31 @@ in
 
       # LAYER 4: The Failure Notification Service definition
       # send desktop notifications about failed backups using libnotify
-      (mkIf cfg.desktopNotifications (
+      (mkIf notifyEnabled (
         mapAttrs' (
           name: job:
           nameValuePair "notify-backup-failed-${name}" {
             enable = true;
             description = "Notify on failed backup";
+            path = with pkgs; [
+              curl
+              coreutils
+              systemd
+            ];
             serviceConfig = {
               Type = "oneshot";
-              User = "${username}";
+              User = if cfg.ntfy.enable then "root" else "${username}";
             };
             script = mkNotify {
-              runAsUser = username; # This triggers the sudo wrapper
-              urgency = "critical";
               icon = "error";
-              timeout = 0; # Stays on screen until clicked
-              title = "Backup failed";
               # We use a subshell to grab the journal logs for the message
-              msg = "$(journalctl -u restic-backups-${name} -n 5 -o cat)";
+              msg = "\$(journalctl -u restic-backups-${name} -n 25 --no-pager -o cat)";
+              priority = "high";
+              runAsUser = username; # This triggers the sudo wrapper
+              tags = "rotating_light,x";
+              timeout = 0; # Stays on screen until clicked
+              title = "Restic Backup FAILED: ${name}";
+              urgency = "critical";
             };
           }
         ) enabledJobs
@@ -724,6 +785,7 @@ in
           // lib.optionalAttrs (config.services.restic.backups.${name}.rcloneConfigFile != null) {
             RCLONE_CONFIG = config.services.restic.backups.${name}.rcloneConfigFile;
           };
+          onFailure = optional cfg.ntfy.enable "notify-backup-failed-${name}.service";
           script = ''
             STATE_DIR="/var/lib/restic-check"
             STATE_FILE="$STATE_DIR/${name}.index"
