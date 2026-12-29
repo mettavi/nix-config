@@ -34,7 +34,7 @@ in
     services.newt = {
       enable = true;
       # upgrade newt from unstable to prevent a serialization db mismatch with pangolin
-      package = inputs.nixpkgs.legacyPackages.${pkgs.system}.fosrl-newt;
+      package = inputs.nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system}.fosrl-newt;
       # See https://docs.pangolin.net/manage/blueprints
       # NB: These do not require the integration API to be enabled
       blueprint = {
