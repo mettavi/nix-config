@@ -79,13 +79,31 @@
         };
       };
       services = {
+        apprise.enable = true;
         bookorbit = {
           enable = true;
           appUrl = "https://books.${inputs.secrets.domain.primary}";
         };
         immich.enable = true;
         newt.enable = true;
-        ntfy.enable = true;
+        ntfy = {
+          enable = true;
+          onFailureUnits = [
+            "bookorbit"
+            "immich-server"
+            "immich-machine-learning"
+            "newt"
+            "postgresql"
+            "syncthing"
+            "vaultwarden"
+            "webdav"
+            # likely future deployments
+            # "grampsweb"
+            # "jellyfin"
+            # "paperless-personal"
+            # "paperless-genealogy"
+          ];
+        };
         postgresql.enable = true;
         syncthing.enable = true;
         vaultwarden.enable = true;
