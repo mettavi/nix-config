@@ -21,12 +21,6 @@ in
   };
 
   config = mkIf cfg.enable {
-    sops.secrets."users/${username}/vaultwarden-${hostname}.env" = {
-      sopsFile = "${secrets_path}/secrets/hosts/${hostname}.yaml";
-      owner = "vaultwarden";
-      group = "vaultwarden";
-    };
-
     services.vaultwarden = {
       enable = true;
 
@@ -58,6 +52,11 @@ in
         # No SMTP configured yet — invites/2FA email will be unavailable
         # until you add SMTP_HOST / SMTP_PORT / SMTP_FROM / etc.
       };
+    };
+    sops.secrets."users/${username}/vaultwarden-${hostname}.env" = {
+      sopsFile = "${secrets_path}/secrets/hosts/${hostname}.yaml";
+      owner = "vaultwarden";
+      group = "vaultwarden";
     };
 
     # Nothing to open in the firewall: Vaultwarden only listens on
