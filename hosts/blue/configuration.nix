@@ -4,6 +4,7 @@
   inputs,
   lib,
   modulesPath,
+  pkgs,
   username,
   ...
 }:
@@ -57,6 +58,16 @@
   # SYSTEM MODULES SETTINGS
   mettavi = {
     system = {
+      apps = {
+        bitwarden = {
+          enable = true;
+          # see the 'services.caddy' code below to prevent networking authentication errors
+          backup = true;
+          # this address works with the caddy module below
+          server.address = "https://vault.localhost:8443";
+          # desktop automatically defaults to false on blue
+        };
+      };
       devices = {
         # create and mount btrfs subvolumes using disko
         disko-btrfs.enable = true;
@@ -202,6 +213,49 @@
       };
     };
   };
+
+  services.caddy = {
+    enable = true;
+    globalConfig = ''
+      auto_https disable_redirects
+    '';
+    virtualHosts."https://vault.localhost:8443".extraConfig = ''
+      bind 127.0.0.1
+      tls internal
+      reverse_proxy 127.0.0.1:8222
+    '';
+  };
+
+  # ensure the caddy directories are accessible by the admin user (for Bitwarden backup jobs)
+  systemd.services.caddy.serviceConfig.ExecStartPost = pkgs.writeShellScript "caddy-export-root-ca" ''
+    for i in $(seq 1 30); do
+      if [ -f /var/lib/caddy/.local/share/caddy/pki/authorities/local/root.crt ]; then
+        chmod 0755 \
+          /var/lib/caddy \
+          /var/lib/caddy/.local \
+          /var/lib/caddy/.local/share \
+          /var/lib/caddy/.local/share/caddy \
+          /var/lib/caddy/.local/share/caddy/pki \
+          /var/lib/caddy/.local/share/caddy/pki/authorities \
+          /var/lib/caddy/.local/share/caddy/pki/authorities/local
+        chmod 0644 /var/lib/caddy/.local/share/caddy/pki/authorities/local/root.crt
+        exit 0
+      fi
+      sleep 0.5
+    done
+  '';
+
+  # Allow user services (bitwarden-backup) to read Caddy's local root CA certificate
+  # systemd.tmpfiles.rules = [
+  #   "z /var/lib/caddy 0755 caddy caddy -"
+  #   "z /var/lib/caddy/.local 0755 caddy caddy -"
+  #   "z /var/lib/caddy/.local/share 0755 caddy caddy -"
+  #   "z /var/lib/caddy/.local/share/caddy 0755 caddy caddy -"
+  #   "z /var/lib/caddy/.local/share/caddy/pki 0755 caddy caddy -"
+  #   "z /var/lib/caddy/.local/share/caddy/pki/authorities 0755 caddy caddy -"
+  #   "z /var/lib/caddy/.local/share/caddy/pki/authorities/local 0755 caddy caddy -"
+  #   "z /var/lib/caddy/.local/share/caddy/pki/authorities/local/root.crt 0644 caddy caddy -"
+  # ];
 
   services.syncthing = lib.mkIf config.mettavi.system.services.syncthing.enable {
     openDefaultPorts = true;
