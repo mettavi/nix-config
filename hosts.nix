@@ -5,6 +5,7 @@
   ...
 }:
 let
+  # the public key of interactive SSH keys (not required on VPS/servers)
   adminKeys = [
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILLefqc5FD0nZQLMUF6xfUTSZItumpd7AWPe0MP2JzoI timotheos@oona"
   ];
