@@ -53,13 +53,15 @@ in
         RemainAfterExit = true;
       };
       script = ''
-          install -d -m 0700 /run/apprise
-          TOKEN=$(tr -d '\n' < ${config.sops.secrets."users/${username}/ntfy-${hostname}-token.key".path})
-          cat > /run/apprise/apprise.yml <<EOF
-      urls:
-        - ntfy://127.0.0.1:${toString ntfyCfg.port}/${cfg.defaultTopic}?token=$TOKEN
-      EOF
-          chmod 0600 /run/apprise/apprise.yml
+            install -d -m 0700 /run/apprise
+            TOKEN=$(tr -d '\n' < ${
+              config.sops.secrets."users/${username}/ntfy/ntfy-token-${hostname}.key".path
+            })
+            cat > /run/apprise/apprise.yml <<EOF
+        urls:
+          - ntfy://127.0.0.1:${toString ntfyCfg.port}/${cfg.defaultTopic}?token=$TOKEN
+        EOF
+            chmod 0600 /run/apprise/apprise.yml
       '';
     };
 

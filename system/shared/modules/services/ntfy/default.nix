@@ -50,7 +50,7 @@ in
   config = mkIf cfg.enable {
     services.ntfy-sh = {
       enable = true;
-      environmentFile = config.sops.secrets."users/${username}/ntfy-${hostname}.env".path;
+      environmentFile = config.sops.secrets."users/${username}/ntfy/ntfy-${hostname}.env".path;
       # writes to /etc/ntfy/server.yml
       settings = {
         base-url = cfg.baseUrl;
@@ -67,8 +67,8 @@ in
 
     # Store your ntfy publish token in sops-nix so systemd units can authenticate
     sops.secrets = {
-      "users/${username}/ntfy-${hostname}-token.key" = ntfySecrets;
-      "users/${username}/ntfy-${hostname}.env" = ntfySecrets;
+      "users/${username}/ntfy/ntfy-token-${hostname}.key" = ntfySecrets;
+      "users/${username}/ntfy/ntfy-${hostname}.env" = ntfySecrets;
     };
 
     systemd.services = mkMerge [
@@ -87,7 +87,9 @@ in
           scriptArgs = "%i";
           script = ''
             UNIT="$1"
-            TOKEN=$(tr -d '\n' < ${config.sops.secrets."users/${username}/ntfy-${hostname}-token.key".path})
+            TOKEN=$(tr -d '\n' < ${
+              config.sops.secrets."users/${username}/ntfy/ntfy-token-${hostname}.key".path
+            })
             LOGS=$(journalctl -u "$UNIT" -n 25 --no-pager -o cat | sed 's/\x1b\[[0-9;]*m//g')
 
             ${pkgs.curl}/bin/curl -fsS \

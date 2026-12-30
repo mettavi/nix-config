@@ -325,7 +325,7 @@ in
         type = types.nullOr types.path;
         default =
           if config.mettavi.system.services.ntfy.enable then
-            config.sops.secrets."users/${username}/ntfy-${hostname}-token.key".path
+            config.sops.secrets."users/${username}/ntfy/ntfy-token-${hostname}.key".path
           else
             null;
         description = "Path to file containing the ntfy bearer token (tk_...)";
