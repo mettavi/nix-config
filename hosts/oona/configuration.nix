@@ -198,10 +198,7 @@ with lib;
 
   mettavi.system = {
     apps = {
-      bitwarden = {
-        enable = true;
-        backup = true; # this also enables the postfix module
-      };
+      bitwarden.enable = true;
       brave.enable = true;
       calibre = {
         enable = true;
