@@ -12,6 +12,7 @@ with lib;
 let
   cfg = config.mettavi.system.services.ntfy;
   ntfySecrets = {
+    group = "${username}";
     mode = "0440";
     owner = "root";
     sopsFile = "${secrets_path}/secrets/apps/ntfy.yaml";
