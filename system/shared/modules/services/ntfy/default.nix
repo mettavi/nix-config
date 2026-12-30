@@ -1,4 +1,3 @@
-# system/nixos/modules/services/ntfy/default.nix
 {
   config,
   hostname,
@@ -65,8 +64,8 @@ in
       };
     };
 
-    # Store your ntfy publish token in sops-nix so systemd units can authenticate
     sops.secrets = {
+      # Store the ntfy publish token in sops-nix so systemd units can authenticate
       "users/${username}/ntfy/ntfy-token-${hostname}.key" = ntfySecrets;
       "users/${username}/ntfy/ntfy-${hostname}.env" = ntfySecrets;
     };
@@ -74,6 +73,7 @@ in
     systemd.services = mkMerge [
       {
         "notify-failure@" = {
+          # '%i' is the hostname
           description = "Send ntfy failure alert for %i";
           path = with pkgs; [
             coreutils
@@ -103,8 +103,9 @@ in
         };
       }
 
-      # Automatically attach OnFailure = [ "notify-failure@%n.service" ] to every listed unit
+      # Automatically attach OnFailure = [ "notify-failure@%n.service" ] to every unit listed in the host config
       (genAttrs cfg.onFailureUnits (_: {
+        # '%n' inserts the name of the systemd unit
         unitConfig.OnFailure = [ "notify-failure@%n.service" ];
       }))
     ];

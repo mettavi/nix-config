@@ -100,6 +100,7 @@ let
 
       # Construct optional flags
       actionFlag = if action != null then "--action='${action}'" else "";
+      # used for ntfy notifications
       authHeader =
         if cfg.ntfy.tokenFile != null then
           ''-H "Authorization: Bearer $(tr -d '\n' < ${cfg.ntfy.tokenFile})"''
@@ -111,6 +112,7 @@ let
       notifyCmd = "${pkgs.libnotify}/bin/notify-send ${actionFlag} ${timeoutFlag} --urgency=${urgency} --icon=${icon} --app-name='Restic' \"${title} [${timestamp}]\" '${msg}'";
     in
     if cfg.ntfy.enable then
+      # send a notification via ntfy
       # bash
       ''
         ${pkgs.curl}/bin/curl -fsS \
@@ -122,14 +124,14 @@ let
           "${cfg.ntfy.url}/${cfg.ntfy.topic}"
       ''
     else if runAsUser == null then
-      # Version for services already running as the user (e.g., rclone)
+      # Send a desktop notification for services already running as the user (e.g., rclone)
       # bash
       ''
         export DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus
         ${notifyCmd}
       ''
     else
-      # Version for root services needing to notify a user (e.g., restic)
+      # Send a desktop notification for root services needing to notify a user (e.g., restic)
       # bash
       ''
         # Find the primary user's ID
@@ -305,6 +307,7 @@ in
           };
         });
     };
+    # allow configuration of ntfy notifications per host
     ntfy = {
       enable = mkOption {
         type = types.bool;
@@ -321,6 +324,7 @@ in
         default = "backups";
         description = "ntfy topic name for backup notifications";
       };
+      # authenticate with the ntfy token
       tokenFile = mkOption {
         type = types.nullOr types.path;
         default =
@@ -864,6 +868,7 @@ in
                 sync "${job.repo}/${backupHome}" b2:${hostname}-g14/restic/
             '';
         }
+        # only create matching rclone jobs for disk jobs
       ) diskJobs)
     ];
 

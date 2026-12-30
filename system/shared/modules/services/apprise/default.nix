@@ -1,4 +1,3 @@
-# system/nixos/modules/services/apprise/default.nix
 {
   config,
   hostname,
