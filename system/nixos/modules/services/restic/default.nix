@@ -620,7 +620,9 @@ in
 
                     echo "Backing up and encrypting header for $dev..."
 
-                    # backup and encrypt the luks headers using openssl
+                    # BACKUP AND ENCRYPT THE LUKS HEADERS USING OPENSSL
+                    # allow overwriting the header when running a 2nd backup on the same day
+                    rm -f "$HEADER_FILE" 
                     cryptsetup luksHeaderBackup "$dev" --header-backup-file - | openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -pass file:${
                       config.sops.secrets."users/${username}/t7-ssl-encpass".path
                     } -out "$HEADER_FILE"
