@@ -33,6 +33,12 @@ let
       channel = "nixpkgs-26_11";
       profile = "physical";
     };
+    # see the docs for instruction on how to test a new VPS in a QEMU VM
+    # new-vps = {
+    #   system = "x86_64-linux";
+    #   channel = "nixpkgs-26_11";
+    #   profile = "physical";
+    # };
     ################################# NIXOS QEMU TEST VMs #############################################
     # Builds a pre-baked NixOS VM that mounts your host's /nix/store read-only
     # via 9p/virtiofs — great for testing NixOS services, but it has no real root disk for disko + nixos-anywhere to partition
@@ -77,10 +83,11 @@ let
   # --print-build-log --target-host username@<ip address>
   initHosts = {
     # Nixos-anywhere bootstrap environment targets
-    # remus-init = {
+    # see the docs for instruction on how to test a new VPS in a QEMU VM
+    # new-vps-init = {
     #   system = "x86_64-linux";
-    #   channel = "nixpkgs-26_05";
-    #   targetHost = "remus";
+    #   channel = "nixpkgs-26_11";
+    #   targetHost = "test-vps";
     #   username = "timotheos";
     # };
   };
