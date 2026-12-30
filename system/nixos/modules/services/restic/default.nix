@@ -581,7 +581,8 @@ in
                   # We define the Wayland environment once to keep things clean
                   # Note: wayland-0 is the default for the first logged-in user
                   # We add DBUS_SESSION_BUS_ADDRESS explicitly to fix the "Transport" error
-                  WAYLAND_ENV="WAYLAND_DISPLAY=$WAYLAND_SOCKET XDG_RUNTIME_DIR=/run/user/$USER_ID XDG_CURRENT_DESKTOP=GNOME GDK_BACKEND=wayland XDG_SESSION_TYPE=wayland DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$USER_ID/bus"
+                  # GSK_RENDERER=cairo silences the Mesa vdrm probe warnings on zenity
+                  WAYLAND_ENV="WAYLAND_DISPLAY=$WAYLAND_SOCKET XDG_RUNTIME_DIR=/run/user/$USER_ID XDG_CURRENT_DESKTOP=GNOME GDK_BACKEND=wayland XDG_SESSION_TYPE=wayland GSK_RENDERER=cairo DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$USER_ID/bus"
 
                   # Run Zenity as the user and capture the exit code
                   # --question: creates a Yes/No dialog
