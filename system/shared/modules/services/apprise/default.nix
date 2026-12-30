@@ -64,6 +64,61 @@ in
       '';
     };
 
+    systemd.services.system-health-digest = {
+      description = "Send weekly system & Btrfs health digest via Apprise";
+      after = [ "apprise.service" ];
+      wants = [ "apprise.service" ];
+      path = with pkgs; [
+        btrfs-progs
+        coreutils
+        curl
+        gawk
+        gnused
+        jq
+        systemd
+      ];
+      serviceConfig = {
+        Type = "oneshot";
+        User = "root";
+      };
+      script = # bash
+        ''
+              UPTIME=$(uptime | sed 's/.*up \([^,]*\), .*/\1/')
+              GENERATION=$(readlink /run/current-system | sed 's|/nix/store/||; s|-nixos-system.*||')
+              FAILED=$(systemctl --failed --no-legend --plain | awk '{print $1}' | tr '\n' ' ')
+              [ -z "$FAILED" ] && FAILED="none"
+              BTRFS_SUMMARY=$(btrfs filesystem usage -T / 2>/dev/null | grep -E "Overall:|Device size:|Used:|Free \(estimated\):" || df -h /)
+
+              BODY=$(cat <<EOF
+          Uptime: $UPTIME
+          System hash: $GENERATION
+          Failed units: $FAILED
+
+          Storage (/):
+          $BTRFS_SUMMARY
+          EOF
+          )
+              PAYLOAD=$(jq -n \
+                --arg title "Weekly Health Digest (${hostname})" \
+                --arg body "$BODY" \
+                '{title: $title, body: $body, type: "info"}')
+
+              curl -fsS -X POST "http://localhost:${toString cfg.port}/notify/apprise" \
+                -H "Content-Type: application/json" \
+                -d "$PAYLOAD"
+        '';
+    };
+
+    systemd.timers.system-health-digest = {
+      description = "Weekly system health digest timer";
+      wantedBy = [ "timers.target" ];
+      timerConfig = {
+        OnCalendar = "Sun *-*-* 09:00:00";
+        Persistent = true;
+        RandomizedDelaySec = "15m";
+      };
+    };
+
     systemd.tmpfiles.rules = [ "d /var/lib/apprise 0755 root root -" ];
 
     virtualisation.quadlet = {
