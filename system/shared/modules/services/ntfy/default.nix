@@ -54,6 +54,8 @@ in
       # writes to /etc/ntfy/server.yml
       settings = {
         base-url = cfg.baseUrl;
+        enable-login = true; # Shows a clean login prompt in the web UI after passing Pangolin SSO
+        enable-signup = false; # Ensures no one can self-register accounts
         keepalive-interval = "45s";
         listen-http = "127.0.0.1:${toString cfg.port}";
         behind-proxy = true;
