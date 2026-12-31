@@ -136,7 +136,7 @@ in
             mode = "http";
             ssl = true;
             auth = {
-              sso-enabled = false;
+              sso-enabled = true;
             };
             targets = [
               {
