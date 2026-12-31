@@ -58,7 +58,7 @@ in
             })
             cat > /run/apprise/apprise.yml <<EOF
         urls:
-          - ntfy://127.0.0.1:${toString ntfyCfg.port}/${cfg.defaultTopic}?token=$TOKEN
+          - ntfy://$TOKEN@127.0.0.1:${toString ntfyCfg.port}/${cfg.defaultTopic}
         EOF
             chmod 0600 /run/apprise/apprise.yml
       '';
