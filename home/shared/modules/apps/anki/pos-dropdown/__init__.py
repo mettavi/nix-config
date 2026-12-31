@@ -198,10 +198,15 @@ def _apply_reciprocal_link(source_note, target_note, active_field=None, editor=N
     forward_token = f"[nid:{target_note.id}|{_note_headword(target_note)}]"
     back_token = f"[nid:{source_note.id}|{_note_headword(source_note)}]"
 
+    default_field = (
+        "Related"
+        if "Related" in source_note
+        else ("Morphology" if "Morphology" in source_note else next(iter(source_note.keys()), None))
+    )
     forward_field = (
         active_field
         if active_field and active_field in source_note
-        else ("Morphology" if "Morphology" in source_note else next(iter(source_note.keys()), None))
+        else default_field
     )
     if forward_field and f"[nid:{target_note.id}" not in source_note[forward_field]:
         existing = source_note[forward_field].strip()
@@ -212,9 +217,9 @@ def _apply_reciprocal_link(source_note, target_note, active_field=None, editor=N
             mw.col.update_note(source_note)
 
     back_field = (
-        "Morphology"
-        if "Morphology" in target_note
-        else next(iter(target_note.keys()), None)
+        "Related"
+        if "Related" in target_note
+        else ("Morphology" if "Morphology" in target_note else next(iter(target_note.keys()), None))
     )
     if back_field and f"[nid:{source_note.id}" not in target_note[back_field]:
         back_existing = target_note[back_field].strip()
