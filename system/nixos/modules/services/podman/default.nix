@@ -51,6 +51,7 @@ in
       enable = true;
       autoPrune = {
         enable = true;
+        dates = "weekly";
         flags = [ "--all" ];
       };
       # Required for containers under podman-compose to be able to talk to each other.
