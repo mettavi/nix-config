@@ -111,7 +111,6 @@ in
         paperless-gpt = {
           autoStart = false;
           containerConfig = {
-            autoUpdate = "registry";
             environmentFiles = [
               "${config.sops.secrets."users/${username}/paperless/ppless-gpt-${hostname}.env".path}"
             ];

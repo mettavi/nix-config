@@ -60,7 +60,6 @@ in
     # enable podman & podman systemd generator for the podman quadlet-nix flake
     virtualisation.quadlet = mkIf cfg.quadlet {
       enable = true;
-      autoUpdate.enable = true;
     };
     home-manager.users.${username} = mkIf cfg.quadlet {
       imports = [ inputs.quadlet-nix.homeManagerModules.quadlet ];

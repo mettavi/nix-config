@@ -160,7 +160,6 @@ in
     # 3. DYNAMIC CONTAINER GENERATION via Quadlet
     # =========================================================================
     virtualisation.quadlet = {
-      autoUpdate.enable = true;
       networks.paperless-net = { };
 
       images = {
@@ -183,14 +182,12 @@ in
         paperless-tika = mkContainer {
           containerConfig = {
             image = config.virtualisation.quadlet.images.tika.ref;
-            autoUpdate = "registry";
             networks = [ config.virtualisation.quadlet.networks.paperless-net.ref ];
           };
         };
         paperless-gotenberg = mkContainer {
           containerConfig = {
             image = config.virtualisation.quadlet.images.gotenberg.ref;
-            autoUpdate = "registry";
             networks = [ config.virtualisation.quadlet.networks.paperless-net.ref ];
             # flags recommended by the paperless-ngx docs
             exec = "gotenberg --chromium-disable-javascript=true --chromium-allow-list=^file:///tmp/.*";
@@ -203,7 +200,6 @@ in
         nameValuePair "paperless-${name}" (mkContainer {
           containerConfig = {
             image = config.virtualisation.quadlet.images.paperless-ngx.ref;
-            autoUpdate = "registry";
             notify = "healthy";
             healthCmd = "curl -fs -S --max-time 2 http://localhost:8000";
             healthInterval = "10s";
@@ -288,7 +284,6 @@ in
               containerConfig = {
                 # NB: you can browse ghcr images at https://github.com/icereed/paperless-gpt/pkgs/container/paperless-gpt/
                 image = config.virtualisation.quadlet.images.paperless-gpt.ref;
-                autoUpdate = "registry";
                 noNewPrivileges = true;
                 networks = [ config.virtualisation.quadlet.networks.paperless-net.ref ];
                 publishPorts = [ "127.0.0.1:${toString inst.gptPort}:8080" ];

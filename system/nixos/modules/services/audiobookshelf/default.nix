@@ -35,7 +35,6 @@ in
         audiobookshelf = mkContainer {
           autoStart = false;
           containerConfig = {
-            autoUpdate = "registry";
             environments = {
             };
             # pull from the github container registry (ghcr)
