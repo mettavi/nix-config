@@ -126,7 +126,6 @@ in
         apprise = mkContainer {
           autoStart = true;
           containerConfig = {
-            autoUpdate = "registry";
             environments = {
               APPRISE_STATELESS_STORAGE = "no";
             };
